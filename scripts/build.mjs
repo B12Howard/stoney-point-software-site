@@ -12,6 +12,8 @@
 // nav link, where the section comes from the page's folder (work/, tote/,
 // blog/, or the home page).
 //
+// The Tote page's question box gets its answers from _notes/tote-answer-bank.md (scripts/tote-faq.mjs).
+//
 // Blog posts are listed automatically. A post in blog/<slug>/index.html
 // declares <meta name="sp:project" content="ironsmith"> and
 // <meta name="sp:date" content="2026-09-28">; its title is its <h1>. Pages
@@ -24,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readToteFaqCards, stampToteFaq } from "./tote-faq.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -150,11 +153,14 @@ function escapeRegExp(text) {
 
 const files = walk(ROOT);
 const posts = readPosts();
+const toteFaq = readToteFaqCards(ROOT);
+const TOTE_PAGE = path.join(ROOT, "tote/index.html");
 const stale = [];
 
 for (const file of files.filter((f) => f.endsWith(".html"))) {
   const html = fs.readFileSync(file, "utf8");
-  const updated = stampPosts(file, stamp(file, html), posts);
+  let updated = stampPosts(file, stamp(file, html), posts);
+  if (file === TOTE_PAGE) updated = stampToteFaq(updated, toteFaq);
   if (updated === html) continue;
   stale.push(path.relative(ROOT, file));
   if (!check) fs.writeFileSync(file, updated);

@@ -6,282 +6,1624 @@
   <meta name="description" content="Tote sends your client one link to approve products, accept your terms and pay. Built for interior designers and remodelers. Payments go through your own gateway." />
   <title>Tote: Get Selections Approved and Paid in One Link</title>
   <link rel="icon" href="../images/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="../style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+  <!-- This page has its own styles (below) and doesn't use ../style.css or the site header and footer.
+       The question box's answers come from _notes/tote-answer-bank.md; scripts/build.mjs fills them in. -->
 </head>
 <body>
-  <!-- header: generated from _partials/header.html by scripts/build.mjs. Edit the partial, not this block. -->
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="header-brand" href="../index.html">
-        <img class="site-logo" src="../images/stoneypoint-mark.png" alt="" />
-        <span class="brand-name">Stoney Point Software</span>
-      </a>
-      <nav class="site-nav">
-        <a href="../index.html#work">Work</a>
-        <a href="../blog/">Blog</a>
-        <a class="nav-cta" href="../index.html#contact">Get in touch</a>
-      </nav>
+<style>
+/* Layout: headline and copy across the top, then a full-width spiral of eight firms' totes; click one to try it as the client. */
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --ink: #1a1714;
+  --muted: #4d4740;
+  --faint: #766f66;
+  --line: #e8e2d8;
+  --green: #47206a;
+  --on-green: #ffffff;
+  --scrim: rgba(17, 20, 17, .55);
+  --shadow: 0 1px 2px rgba(48, 34, 22, .06), 0 10px 28px rgba(48, 34, 22, .10);
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  /* The tote itself is drawn in the app's own light colours in both themes, like a screenshot. */
+  --app-bg: #f3f4f6; --app-card: #ffffff; --app-ink: #111827; --app-muted: #6b7280; --app-line: #e5e7eb; --app-no: #8b1a2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14120f; --surface: #1e1b17; --ink: #f1ede6; --muted: #c2bbb0; --faint: #938b80; --line: #322d27;
+    --green: #c3aee6; --on-green: #14120f; --scrim: rgba(0, 0, 0, .7);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14120f; --surface: #1e1b17; --ink: #f1ede6; --muted: #c2bbb0; --faint: #938b80; --line: #322d27;
+  --green: #c3aee6; --on-green: #14120f; --scrim: rgba(0, 0, 0, .7);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.intro { padding-block: clamp(2rem, 5vw, 3.75rem) 1rem; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 4.5rem); align-items: end; }
+.eyebrow { grid-column: 1 / -1; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); margin: 0; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem, 4.6vw, 3.6rem); line-height: 1.05; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+.side { display: grid; gap: 1.1rem; min-width: 0; }
+.lede { color: var(--muted); font-size: 1.04rem; margin: 0; max-width: 36rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+.cta { display: inline-block; background: var(--green); color: var(--on-green); text-decoration: none; font-weight: 600; font-size: .95rem; padding: .8rem 1.25rem; border-radius: 0; }
+.hint { color: var(--faint); font-size: .88rem; }
+.cta:focus-visible, .tote:focus-visible, .m button:focus-visible, .x:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* The spiral */
+.stage { position: relative; height: 680px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.stage.dragging { cursor: grabbing; }
+.stage::before, .stage::after { content: ""; position: absolute; left: 0; right: 0; height: 20%; z-index: 2; pointer-events: none; }
+.stage::before { top: 0; background: linear-gradient(to bottom, var(--bg) 8%, transparent); }
+.stage::after { bottom: 0; background: linear-gradient(to top, var(--bg) 8%, transparent); }
+.helix { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+
+.tote {
+  --tw: 232px;
+  position: absolute; width: var(--tw); left: calc(var(--tw) / -2); top: calc(var(--tw) * -.62);
+  background: var(--app-bg); color: var(--app-ink); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow);
+  font-size: 11px; line-height: 1.3; cursor: pointer; will-change: transform;
+}
+.t-head { background: var(--brand); color: #fff; padding: 10px 12px; display: grid; gap: 2px; }
+.t-firm { font-weight: 300; letter-spacing: .14em; text-transform: uppercase; font-size: 10px; }
+.t-proj { font-weight: 500; font-size: 13px; }
+.t-body { padding: 9px 9px 4px; display: grid; gap: 6px; }
+.t-area { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 9.5px; color: var(--app-ink); }
+.t-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--app-card); border-radius: 5px; padding: 5px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.t-row .sw { width: 34px; height: 34px; border-radius: 3px; }
+.t-name { display: grid; min-width: 0; }
+.t-name b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-name span { color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.yn { font-size: 8.5px; font-weight: 600; letter-spacing: .1em; padding: 3px 6px; border-radius: 3px; color: #fff; }
+.yn.yes { background: var(--brand); }
+.yn.no { background: var(--app-no); }
+.yn.locked { background: transparent; color: var(--app-muted); padding: 0; letter-spacing: 0; font-weight: 500; }
+.t-more { color: var(--app-muted); font-size: 10px; padding: 0 2px; }
+.t-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--app-line); margin-top: 4px; background: var(--app-card); font-variant-numeric: tabular-nums; }
+.t-status { font-weight: 600; font-size: 10.5px; display: inline-flex; align-items: center; gap: 5px; }
+.t-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.t-status.paid { color: #15803d; }
+.t-status.partial { color: #b45309; }
+.t-status.sent { color: #1d4ed8; }
+.t-amt { font-weight: 600; font-size: 12px; }
+.fog { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+
+.note { color: var(--faint); font-size: .82rem; padding-block: .5rem 2.5rem; margin: 0; }
+
+/* The tote you can try */
+.overlay { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: grid; place-items: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.shell { width: min(980px, 100%); max-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--surface); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .75rem .6rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.bar b { color: var(--ink); font-weight: 600; }
+.x { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 0; padding: .4rem .75rem; font: 500 .85rem var(--font-body); cursor: pointer; }
+.m { overflow: auto; background: var(--app-bg); color: var(--app-ink); font-family: var(--font-body); }
+.m-head { background: var(--brand); color: #fff; padding: 18px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.m-logo { font-weight: 600; font-size: 17px; line-height: 1.2; }
+.m-mid { text-align: center; font-weight: 300; }
+.m-mid p { margin: 0; }
+.m-mid .n { text-transform: uppercase; letter-spacing: .16em; font-size: 14px; margin-bottom: 4px; }
+.m-mid .s { font-size: 12.5px; opacity: .9; line-height: 1.5; }
+.m-secure { text-align: right; font-weight: 200; font-size: 12px; line-height: 1.5; opacity: .9; }
+.m-body { padding: 24px; display: grid; gap: 28px; }
+.m-area h2 { margin: 0 0 14px; font-size: 20px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+.m-item { background: var(--app-card); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.08); display: flex; flex-direction: column; }
+.m-item .sw { height: 130px; border-bottom: 1px solid var(--app-line); }
+.m-item .txt { padding: 10px; display: grid; gap: 2px; flex: 1; align-content: start; }
+.m-item h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.m-item .p { color: #374151; font-variant-numeric: tabular-nums; }
+.m-item .q { color: var(--app-muted); font-size: 13px; }
+.inc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 10px 12px; }
+.inc span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--app-muted); }
+.yb { font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: 5px 12px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff; color: #000; cursor: pointer; }
+.yb.on-yes { background: var(--brand); border-color: var(--brand); color: #fff; }
+.yb.on-no { background: var(--app-no); border-color: var(--app-no); color: #fff; }
+.m-btn { display: block; margin: 4px auto 8px; background: var(--brand); color: #fff; border: 0; border-radius: 4px; padding: 13px 40px; font: 600 13px var(--font-body); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.m-btn[disabled] { background: #9ca3af; cursor: not-allowed; opacity: .7; }
+.m-info { margin: 0; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; border-radius: 6px; padding: 12px 16px; font-size: 14px; }
+
+.co { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--app-card); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.08); padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.card-slot { border: 1px dashed #cbd5e1; border-radius: 6px; padding: 16px; color: var(--app-muted); font-size: 13px; background: #f9fafb; }
+.terms-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--app-muted); }
+.terms-line b { color: var(--app-ink); }
+.terms-line b.ok { color: #15803d; }
+.linkbtn { background: none; border: 0; color: #2563eb; font: 400 12.5px var(--font-body); cursor: pointer; padding: 0; justify-self: center; }
+.linkbtn:hover { text-decoration: underline; }
+.os h2 { margin: 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
+.os-items { display: grid; gap: 10px; padding-block: 6px 12px; border-bottom: 1px solid var(--app-line); }
+.os-it { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.os-it p { margin: 0; }
+.os-it .q { color: var(--app-muted); font-size: 12.5px; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: #374151; font-variant-numeric: tabular-nums; }
+.row.total { font-size: 17px; font-weight: 700; color: var(--app-ink); padding-top: 8px; border-top: 1px solid var(--app-line); }
+.row.today { font-weight: 600; color: var(--app-ink); }
+
+.terms { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+.terms .box { background: #fff; color: var(--app-ink); border-radius: 8px; max-width: 520px; width: 100%; padding: 22px; display: grid; gap: 12px; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
+.terms h2 { margin: 0; font-size: 22px; font-weight: 700; color: #1f2937; }
+.terms p { margin: 0; font-size: 13.5px; color: #374151; line-height: 1.6; }
+
+.done { text-align: center; padding: 40px 24px; display: grid; gap: 12px; justify-items: center; }
+.done .tick { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 12%, #fff); color: var(--brand); }
+.done h2 { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: .16em; text-transform: uppercase; color: var(--brand); }
+.done .rule { width: 64px; height: 1px; background: var(--brand); opacity: .4; }
+.done p { margin: 0; color: #4b5563; font-weight: 300; line-height: 1.6; }
+.behind { background: var(--surface); color: var(--ink); padding: 18px 22px 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.behind h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; }
+.behind ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--muted); font-size: .94rem; }
+.behind .again { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* Material swatches: the materials' own colours, the same in both themes. */
+.sw-quartz { background: linear-gradient(118deg, transparent 0 37%, rgba(112,104,96,.5) 38.5%, transparent 40.5%), linear-gradient(141deg, transparent 0 61%, rgba(150,140,128,.4) 62.5%, transparent 64%), linear-gradient(97deg, transparent 0 18%, rgba(176,166,152,.3) 19.5%, transparent 21.5%), radial-gradient(120% 90% at 30% 20%, #fdfcf9, #e8e4dc); }
+.sw-zellige { background: repeating-linear-gradient(0deg, #e9e3d6 0 2px, transparent 2px 22px), repeating-linear-gradient(90deg, #e9e3d6 0 2px, transparent 2px 22px), radial-gradient(circle at 30% 30%, rgba(255,255,255,.4), transparent 45%) 0 0 / 22px 22px, linear-gradient(135deg, #73a399, #4c7b72); }
+.sw-brass { background: linear-gradient(100deg, #6e5020, #c49a4c 30%, #f4e2ab 44%, #bb9043 58%, #7a5a22 80%, #a37b37); }
+.sw-agedbrass { background: linear-gradient(100deg, #4f3a1a, #9b7738 32%, #d2b273 45%, #8f6a2d 60%, #55401d); }
+.sw-shaker { background: linear-gradient(90deg, transparent 0 48%, #96a28f 48% 52%, transparent 52%), linear-gradient(#a8b4a1, #a8b4a1) 50% 50% / 76% 70% no-repeat, #b9c4b2; }
+.sw-tub { background: radial-gradient(70% 55% at 50% 62%, #cfd5d8 0 40%, #f7f8f8 41% 60%, #e3e6e8 75%), #eceff0; }
+.sw-mosaic { background: conic-gradient(#f3f2ef 25%, #dcd9d3 0 50%, #f3f2ef 0 75%, #dcd9d3 0) 0 0 / 14px 14px; }
+.sw-oakvanity { background: repeating-linear-gradient(0deg, transparent 0 30px, rgba(90,60,30,.4) 30px 31px), repeating-linear-gradient(90deg, #d9ba8d 0 3px, #cfae7f 3px 7px, #dcc297 7px 11px, #c8a574 11px 12px); }
+.sw-floor { background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(80,55,28,.35) 22px 23px), repeating-linear-gradient(0deg, #ceb085 0 2px, #c4a375 2px 5px, #d6b98e 5px 8px, #bf9d6d 8px 9px); }
+.sw-nickel { background: repeating-linear-gradient(0deg, rgba(255,255,255,.09) 0 1px, transparent 1px 3px), linear-gradient(90deg, #8f9497, #d7dadc 40%, #afb4b7 60%, #8a8f92); }
+.sw-cement { background: conic-gradient(from 45deg, #23405a 25%, #ebe4d5 0 50%, #23405a 0 75%, #ebe4d5 0) 0 0 / 24px 24px; }
+.sw-black { background: radial-gradient(circle at 36% 30%, #4d4d4d, #161616 58%); }
+.sw-terrazzo { background: radial-gradient(circle at 20% 30%, #c96f4a 0 4px, transparent 5px) 0 0 / 48px 48px, radial-gradient(circle at 70% 62%, #6b8f71 0 5px, transparent 6px) 0 0 / 48px 48px, radial-gradient(circle at 46% 82%, #2f3a40 0 3px, transparent 4px) 0 0 / 48px 48px, radial-gradient(circle at 86% 18%, #d9b77a 0 4px, transparent 5px) 0 0 / 48px 48px, #efe9df; }
+.sw-boucle { background: radial-gradient(circle, rgba(255,255,255,.75) 0 1.6px, transparent 2.2px) 0 0 / 7px 7px, radial-gradient(circle, rgba(160,145,120,.4) 0 1.6px, transparent 2.2px) 3px 4px / 7px 7px, #e8dfcf; }
+.sw-rug { background: repeating-linear-gradient(45deg, #9c4a2f 0 6px, #b9643f 6px 12px, #7f3b26 12px 14px); box-shadow: inset 0 0 0 6px #e6d9c2; }
+.sw-linen { background: repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #ddd3c2 0 12px, #cdc1ae 12px 19px, #e7dece 19px 26px); }
+.sw-walnut { background: repeating-linear-gradient(90deg, #5b3a24 0 4px, #6d462a 4px 9px, #4c301f 9px 11px, #603e26 11px 15px); }
+.sw-alabaster { background: radial-gradient(circle at 50% 46%, #fffaf0 0 26%, #f1e5cf 42%, #c8b89c 66%, #6f6656 100%); }
+.sw-botanical { background: radial-gradient(5px 11px at 25% 30%, #3f6b4f 96%, transparent) 0 0 / 30px 30px, radial-gradient(5px 11px at 72% 76%, #5a8463 96%, transparent) 0 0 / 30px 30px, #efe7d5; }
+.sw-velvet { background: linear-gradient(160deg, #33604d, #163828 52%, #437360 78%, #1b3d2f); }
+.sw-channel { background: repeating-linear-gradient(90deg, #cbc6be 0 15px, #b3aea6 15px 17px); }
+.sw-grasscloth { background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 36px), repeating-linear-gradient(0deg, #c9b58b 0 2px, #b8a479 2px 3px, #d4c198 3px 5px); }
+.sw-travertine { background: repeating-linear-gradient(0deg, rgba(150,118,82,.28) 0 1px, transparent 1px 8px), linear-gradient(#e6d6bb, #d4bf9f); }
+.sw-stripe { background: repeating-linear-gradient(0deg, #f2ede3 0 9px, #4f6f8f 9px 13px); }
+
+@media (max-width: 899px) {
+  .intro { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .stage { height: 540px; }
+  .tote { --tw: 178px; font-size: 10px; }
+  .t-proj { font-size: 12px; }
+  .co { grid-template-columns: minmax(0, 1fr); }
+  .co .os { order: -1; }
+  .m-head { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .m-secure { display: none; }
+  .m-body { padding: 16px; }
+}
+</style>
+
+<style>
+[hidden] { display: none !important; }
+/* ---------- Page sections below the spiral (the Tote page, folded in) ---------- */
+:root { --rust: #b4532a; --no: #8b1a2c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rust: #e38b66; --no: #e88a99; } }
+:root[data-theme="dark"] { --rust: #e38b66; --no: #e88a99; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 14px; }
+.brand { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; color: var(--ink); text-decoration: none; }
+.brand b { font-family: var(--font-display); font-weight: 500; font-size: 1.4rem; letter-spacing: -.01em; }
+.brand span { color: var(--faint); font-size: .82rem; }
+.topnav { display: flex; align-items: center; gap: 1.25rem; font-size: .92rem; }
+.topnav a { color: var(--muted); text-decoration: none; }
+.topnav a:hover { color: var(--ink); }
+.topnav a.cta { color: var(--on-green); padding: .55rem 1rem; font-size: .88rem; }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+
+section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
+.sec h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.75rem, 3.3vw, 2.6rem); line-height: 1.12; letter-spacing: -.012em; margin: 0 0 .75rem; max-width: none; text-wrap: balance; }
+.sec .sub { color: var(--muted); font-size: 1.05rem; max-width: 44rem; margin: 0 0 2.25rem; }
+.sec p { color: var(--muted); }
+.sec a { color: var(--green); }
+.sec a.cta { color: var(--on-green); }
+
+/* No / Yes */
+.yn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; max-width: 920px; }
+.yn-col { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.5rem; }
+.yn-col.is-yes { box-shadow: var(--shadow); }
+.yn-col h3 { display: flex; align-items: center; gap: .75rem; margin: 0 0 1rem; font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; }
+.yn-tag { font: 600 .72rem var(--font-body); letter-spacing: .15em; text-transform: uppercase; color: #fff; background: var(--app-no); padding: .32rem .8rem; border-radius: 4px; }
+.is-yes .yn-tag { background: #47206a; }
+.yn-col ul { list-style: none; margin: 0; padding: 0; }
+.yn-col li { position: relative; padding: .75rem 0 .75rem 2rem; border-top: 1px solid var(--line); font-size: 1.05rem; color: var(--muted); }
+.yn-col li:first-child { border-top: 0; }
+.yn-col li::before { content: "\2715"; position: absolute; left: .2rem; font-weight: 600; color: var(--no); }
+.is-yes li { color: var(--ink); }
+.is-yes li::before { content: "\2713"; color: var(--green); }
+.yn-col sup, .yn-notes sup { color: var(--rust); font-weight: 600; }
+.sec .yn-notes { margin: 1.25rem 0 0; font-size: .86rem; color: var(--faint); }
+.details { max-width: 920px; margin-top: 3.5rem; }
+.details h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; margin: 0 0 1rem; }
+.dt { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.dt th, .dt td { text-align: left; vertical-align: top; padding: .95rem 1.25rem; border-top: 1px solid var(--line); font-size: 1rem; }
+.dt tr:first-child th, .dt tr:first-child td { border-top: 0; }
+.dt th { width: 13rem; font-weight: 600; color: var(--ink); }
+.dt td { color: var(--muted); }
+#flowchart + .video { margin-top: 2rem; }
+@media (max-width: 640px) { .dt th, .dt td { display: block; width: auto; } .dt td { border-top: 0; padding-top: 0; } }
+
+/* Flow chart: drawn from the JSON in #flow-config by the script at the end */
+.flow { position: relative; margin-top: .5rem; }
+.flow-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.flow-edge { fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
+.flow-edge.is-in { opacity: 1; }
+.flow-edge.is-dashed { stroke: var(--rust); }
+.flow-edge.is-dashed.is-drawn { stroke-dasharray: 5 7; animation: flow-march 1.1s linear infinite; }
+@keyframes flow-march { to { stroke-dashoffset: -24; } }
+.flow-arrowhead { fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.flow-arrowhead.is-dashed { stroke: var(--rust); }
+.flow-dot { fill: var(--green); stroke: var(--bg); stroke-width: 2.5; }
+.flow-node {
+  position: absolute; display: grid; gap: .35rem; align-content: start; padding: 1rem 1rem .95rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .41s ease, transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+.flow-node.is-in { opacity: 1; transform: none; }
+.flow-node.is-hit { animation: flow-hit .9s ease-out; }
+@keyframes flow-hit { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent), var(--shadow); } 100% { box-shadow: 0 0 0 16px transparent, var(--shadow); } }
+.flow-icon { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: color-mix(in srgb, var(--green) 10%, var(--surface)); stroke: var(--green); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: .2rem; }
+.flow-title { font-family: var(--font-display); font-weight: 500; font-size: 1.22rem; line-height: 1.15; color: var(--ink); }
+.flow-sub { font-size: .84rem; line-height: 1.45; color: var(--muted); }
+.flow-link { font-size: .8rem; font-weight: 600; text-decoration: none; margin-top: .15rem; }
+.flow-link:hover { text-decoration: underline; }
+.flow-node.is-accent { background: #47206a; border-color: #47206a; }
+.flow-node.is-accent .flow-title { color: #fff; font-size: 1.5rem; }
+.flow-node.is-accent .flow-sub { color: rgba(255, 255, 255, .82); }
+.flow-node.is-accent .flow-icon { background: rgba(255, 255, 255, .14); stroke: #fff; }
+.flow-edge-label {
+  position: absolute; transform: translate(-50%, -50%); padding: .28rem .8rem; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--rust); color: var(--rust);
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  opacity: 0; transition: opacity .38s ease;
+}
+.flow-edge-label.is-in { opacity: 1; }
+
+/* Steps with screenshots */
+.steps { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.step.flip > figure { order: -1; }
+.step-n { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rust); }
+.step h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.4rem, 2.2vw, 1.85rem); line-height: 1.2; margin: .35rem 0 .6rem; }
+.step p { margin: 0 0 .75rem; }
+.step figure { margin: 0; }
+.step figure img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.step figure.narrow img { max-width: 380px; margin-inline: auto; }
+.step figcaption { color: var(--faint); font-size: .85rem; margin-top: .6rem; text-align: center; }
+
+.arrows { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: .8rem; max-width: 52rem; }
+.arrows li { position: relative; padding-left: 1.7rem; color: var(--muted); }
+.arrows li::before { content: "\2192"; position: absolute; left: 0; color: var(--rust); }
+.sec .lead { color: var(--ink); font-size: 1.08rem; max-width: 46rem; }
+
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.4rem; display: grid; gap: .5rem; align-content: start; }
+.card h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
+.card h3 a { color: var(--ink); text-decoration: none; }
+.card p { margin: 0; }
+
+.video { display: flex; align-items: center; gap: 1rem; max-width: 38rem; padding: 1.1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+.video:hover { border-color: var(--green); }
+.video .play { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #47206a; display: grid; place-items: center; }
+.video b { display: block; font-weight: 600; }
+.video span { color: var(--muted); font-size: .9rem; }
+
+.reads { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: 46rem; }
+.reads a { display: flex; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: 1.05rem; }
+.reads a span { color: var(--faint); font-variant-numeric: tabular-nums; }
+.reads a:hover { color: var(--green); }
+
+.faq { max-width: 48rem; }
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; max-width: 920px; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.75rem; }
+.plan.is-main { box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+.plan h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; margin: 0; }
+.sec .plan-for { margin: .3rem 0 1rem; color: var(--muted); }
+.sec .plan-price { margin: 0 0 1.25rem; color: var(--muted); }
+.plan-price b { font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; color: var(--ink); margin-right: .25rem; }
+.plan .arrows { margin: 0; }
+.sec .plan-note { margin: 1.25rem 0 0; font-size: .95rem; color: var(--faint); max-width: 920px; }
+@media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 1rem 2rem 1rem 0; position: relative; font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: .25rem; top: .9rem; font-family: var(--font-body); color: var(--green); font-size: 1.3rem; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin: 0 0 1.1rem; }
+
+.closing { text-align: left; }
+.foot { padding-block: 1.75rem 2.5rem; color: var(--faint); font-size: .88rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
+.foot a { color: var(--muted); }
+.topnav a:focus-visible, .sec a:focus-visible, .faq summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+@media (max-width: 899px) {
+  .topnav a:not(.cta) { display: none; }
+  .yn-grid, .step, .cards3 { grid-template-columns: minmax(0, 1fr); }
+  .step.flip > figure { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-node, .flow-edge-label { transition: none; }
+  .flow-edge.is-dashed.is-drawn { animation: none; }
+}
+</style>
+
+<style>
+/* ---------- Opening scroll: the headline drifts away, then the totes rise in and hold while you scroll ---------- */
+.scene { position: relative; height: 260vh; margin-bottom: -55vh; }
+/* The next section rises over the last of the scene while the totes fly out. */
+.scene + .sec { position: relative; z-index: 4; }
+.caption .w { display: inline-block; will-change: transform, opacity; }
+.show > .wrap:first-child { will-change: transform, opacity; }
+
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 1.5rem; text-align: center; padding: 0 max(20px, 5vw) 6vh; }
+.hero h1 { font-size: clamp(2.7rem, 7vw, 5.8rem); line-height: 1.02; max-width: 14ch; letter-spacing: -.02em; }
+.hero h1 .w { display: inline-block; will-change: transform, opacity; }
+.hero .lede { max-width: 40rem; text-align: center; font-size: 1.1rem; }
+.hero .credit { margin: 0; color: var(--faint); font-size: .95rem; }
+.hero .credit a { color: var(--green); text-underline-offset: .2em; }
+.scroll-cue { position: absolute; left: 0; right: 0; bottom: 96px; margin: 0; text-align: center; color: var(--faint); font-size: .85rem; }
+.scroll-cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
+.scroll-cue span::after { content: "\2193"; display: block; margin-top: .2rem; }
+@keyframes cue { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(6px); opacity: 1; } }
+.show { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.show > .wrap, .show > .caption { width: 100%; }
+.show .stage { height: min(680px, calc(100svh - 110px)); }
+.caption { margin: .25rem auto 0; text-align: center; color: var(--muted); font-size: .95rem; }
+
+/* Without the scroll effect (reduced motion), it's an ordinary page. */
+.scene.static { height: auto; margin-bottom: 0; }
+.scene.static .pin { position: static; height: auto; overflow: visible; }
+.scene.static .hero { position: static; padding-block: 4rem 1rem; }
+.scene.static .show { position: static; opacity: 1; pointer-events: auto; }
+.scene.static .scroll-cue { display: none; }
+
+/* Everything below eases in as it arrives. */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+.yn-col.reveal:nth-child(2), .card.reveal:nth-child(2) { transition-delay: .12s; }
+.card.reveal:nth-child(3) { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .scroll-cue span { animation: none; } }
+</style>
+
+<style>
+/* ---------- How Tote works: a stack of pages; scrolling folds each one over from its corner ---------- */
+:root { --flap-edge: color-mix(in srgb, var(--surface) 88%, var(--ink)); --flap-light: var(--surface); --flap-mid: color-mix(in srgb, var(--surface) 96%, var(--ink)); --flap-dark: color-mix(in srgb, var(--surface) 91%, var(--ink)); }
+.book-sec { padding-block: 0; }
+.book-scene { position: relative; height: 265vh; }
+.book-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-content: center; overflow: hidden; }
+.book-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; }
+.book-head h2 { margin: 0 0 1.25rem; }
+.book-count { margin: 0; color: var(--rust); font-variant-numeric: tabular-nums; }
+.book { position: relative; width: min(1180px, calc(100% - 32px)); height: min(600px, calc(100svh - 180px)); margin: 0 auto; }
+.book::before { content: ""; position: absolute; inset: 0; background: var(--surface); box-shadow: var(--shadow); }
+.page { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.page-inner { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: center; padding: clamp(1.25rem, 3.5vw, 3rem); }
+.page .step-n { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rust); }
+.page h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.15; margin: .4rem 0 .8rem; }
+.page p { color: var(--muted); margin: 0 0 .8rem; }
+.page figure { margin: 0; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; }
+.page figure img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(48, 34, 22, .08); }
+.page figcaption { color: var(--faint); font-size: .85rem; margin-top: .6rem; text-align: center; }
+.flap-wrap { position: absolute; inset: 0; z-index: 50; pointer-events: none; filter: drop-shadow(0 0 16px rgba(30, 16, 50, .25)); }
+.flap { position: absolute; }
+@media (max-width: 899px) {
+  .page-inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+  .page p + p, .page figcaption { display: none; }
+  .book { height: calc(100svh - 150px); }
+}
+/* Without the effect (reduced motion), the pages are simply listed. */
+.book-scene.static { height: auto; }
+.book-scene.static .book-pin { position: static; height: auto; padding-block: 3rem; }
+.book-scene.static .book { height: auto; display: grid; gap: 1.25rem; }
+.book-scene.static .page { position: relative; }
+.book-scene.static .book::before, .book-scene.static .flap-wrap, .book-scene.static .book-count { display: none; }
+</style>
+
+<div class="wrap topbar" role="banner">
+  <a class="brand" href="#top"><b>Tote</b><span>for remodelers and interior designers</span></a>
+  <nav class="topnav" aria-label="Page">
+    <a href="#flow">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a class="cta" href="../index.html#contact">Request access</a>
+  </nav>
+</div>
+
+<div class="scene" id="scene">
+  <div class="pin">
+    <section class="hero" id="top">
+      <h1 id="hero-h">Your clients approve and pay for their remodel from one link.</h1>
+      <p class="lede">Instead of sending a PDF and following it with a signature request and an invoice, you send your client one link. They go through every item, agree to your terms and pay before they close the page, and your team gets an order that's already paid for.</p>
+      <p class="credit">Built with <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a> in the Hamptons, where it has handled client orders since 2024.</p>
+      <p class="scroll-cue" aria-hidden="true"><span>Scroll to see some totes</span></p>
+    </section>
+    <div class="show" id="show">
+      <div class="wrap"><div class="stage" id="stage"><div class="helix" id="helix"></div></div></div>
+      <p class="wrap caption">Each card is a tote from an example firm. Click one to try it the way your client would; nothing gets charged.</p>
     </div>
-  </header>
-  <!-- /header -->
+  </div>
+</div>
 
-  <main>
-    <section class="hero hero-with-visual">
-      <img class="hero-shape" src="../images/hero-shape.svg" alt="" aria-hidden="true" />
-      <div class="hero-split">
-        <div class="hero-text">
-          <h2>Your client picks, agrees and pays from one link.</h2>
-          <p>Send a tote from your Gather project. Your client says yes or no to each item, accepts your terms and pays the deposit or the full amount before they close the page. You get an order with the money attached.</p>
-          <div class="cta">
-            <a href="../index.html#contact">Request access →</a>
+<section class="wrap sec" aria-labelledby="yn-h">
+  <h2 id="yn-h">What changes with Tote.</h2>
+  <div class="yn-grid">
+    <div class="yn-col">
+      <h3><span class="yn-tag">No</span> The old way</h3>
+      <ul>
+        <li>DocuSign for the terms</li>
+        <li>Checks in the mail</li>
+        <li>Days or weeks to get paid</li>
+        <li>Static mood boards</li>
+      </ul>
+    </div>
+    <div class="yn-col is-yes">
+      <h3><span class="yn-tag">Yes</span> With Tote</h3>
+      <ul>
+        <li>Your client pays online</li>
+        <li>No added payment fees<sup>*</sup></li>
+        <li>Interactive product choices for your client</li>
+        <li>Get paid in minutes<sup>&dagger;</sup></li>
+      </ul>
+    </div>
+  </div>
+  <p class="yn-notes"><sup>*</sup> We don't charge anything on top of what your payment gateway already charges.<br><sup>&dagger;</sup> Depends on how quickly your client responds.</p>
+  <div class="details">
+    <h3 id="details-h">Payment details and alerts.</h3>
+    <table class="dt">
+      <tbody>
+        <tr><th scope="row">Payments</th><td>Card payments run through your own Authorize.net or Chipd account, at the rate you already pay. The money lands in your merchant account, and we don't take a cut.</td></tr>
+        <tr><th scope="row">Receipts</th><td>Sent to your client from your own email address.</td></tr>
+        <tr><th scope="row">Alerts</th><td>Your team hears about each payment in Slack or by email.</td></tr>
+        <tr><th scope="row">Reminders</th><td>A tote left unpaid for 5 days sends the salesperson a reminder. Part-paid totes stay on the dashboard, with reminders, until someone marks the balance paid.</td></tr>
+        <tr><th scope="row">Held or failed payments</th><td>The owner gets an email and the tote is flagged. Held Authorize.net payments are checked every 15 minutes and clear on their own.</td></tr>
+        <tr><th scope="row">Wrong tote sent</th><td>Void it and the link stops working.</td></tr>
+        <tr><th scope="row">Your CRM and other tools</th><td>With Pipedrive, each paid tote adds a note and the receipt to the client's deal. Anything else can listen for payments through a webhook, so Zapier, Make or your own system can pick them up.</td></tr>
+        <tr><th scope="row">Bookkeeping</th><td>Export paid and unpaid totes by date range for your bookkeeper.</td></tr>
+        <tr><th scope="row">Something else</th><td>Use a different gateway or messaging tool? Tell us, and we'll add it once you're ready to use it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap sec" id="flow" aria-labelledby="flow-h">
+  <h2 id="flow-h">From your spec to a paid order.</h2>
+  <p class="sub">Your FF&amp;E spec comes over from Gather with the Tote Chrome extension, so nobody retypes it. Your client gets one link, and once they pay, the sale is noted in your CRM and your team hears about it. If something changes, you revise the spec and send a new tote.</p>
+  <div id="flowchart" data-flow="flow-config"></div>
+  <a class="video" href="https://www.youtube.com/watch?v=YEuInqG4YJk" target="_blank" rel="noopener">
+    <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+    <span><b>Watch the walkthrough</b><span>A short video of a tote from start to paid, on YouTube.</span></span>
+  </a>
+</section>
+
+<section class="sec book-sec" id="how" aria-labelledby="how-h">
+  <div class="book-scene" id="book-scene">
+    <div class="book-pin">
+      <div class="wrap book-head"><h2 id="how-h">How Tote works.</h2><p class="book-count" aria-hidden="true"><span id="book-n">1</span> / 4</p></div>
+      <div class="book" id="book">
+        <article class="page" aria-label="Step 1 of 4">
+          <div class="page-inner">
+            <div class="page-text"><span class="step-n">Step 1 of 4</span><h3>Build it where you already spec.</h3><p>Open your Gather project, tick the items and click Create Tote, which the <a href="https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" target="_blank" rel="noopener">Tote extension for Chrome</a> adds to the page. Photos, SKUs, quantities and prices come over as they are, so nobody retypes a spec sheet. Not on Gather? Upload a spreadsheet.</p>
+        <p>Set the deposit, the amount due today and any discounts before the link goes out.</p></div>
+            <figure><img src="../images/tote/create-tote.jpg" width="930" height="740" loading="lazy" alt="Tote settings with Apply deposit, Apply partial payment at 50% now, and the Pay Up Front and Multi-Room discounts checked"><figcaption>Deposit, partial payment and discounts, set per tote.</figcaption></figure>
           </div>
-        </div>
-        <div class="hero-visual">
-          <img src="../images/tote/client-review-mobile.jpg" width="780" height="1688" alt="A tote open on a phone: the Hearth &amp; Vine Interiors kitchen selections with photos, prices, quantities and Yes/No buttons" />
-        </div>
+        </article>
+        <article class="page" aria-label="Step 2 of 4">
+          <div class="page-inner">
+            <div class="page-text"><span class="step-n">Step 2 of 4</span><h3>They decide item by item.</h3><p>Items are grouped by room with photos, quantities and prices. Your client taps Yes or No on each one. No account, no download, works on a phone.</p>
+        <p>Lock the items the job depends on so they can't be dropped. When the client pays, your team sees what they said no to, so you know what to follow up on.</p></div>
+            <figure><img src="../images/tote/client-decline.jpg" width="1600" height="1066" loading="lazy" alt="Mudroom and primary bath items on a tote, with the brass wall sconce marked No"><figcaption>The client passed on the sconces. Everything else stays in the order.</figcaption></figure>
+          </div>
+        </article>
+        <article class="page" aria-label="Step 3 of 4">
+          <div class="page-inner">
+            <div class="page-text"><span class="step-n">Step 3 of 4</span><h3>Terms and payment in the same step.</h3><p>Before they can pay, your client reads your terms and clicks I Agree. Then they pay by card. Your terms print on their receipt.</p>
+        <p>That replaces the separate signature request and the separate invoice.</p></div>
+            <figure><img src="../images/tote/terms-agree.jpg" width="1600" height="1066" loading="lazy" alt="Checkout page with the firm's Terms of Service open and an I Agree button"><figcaption>Your terms, accepted before the card is charged.</figcaption></figure>
+          </div>
+        </article>
+        <article class="page" aria-label="Step 4 of 4">
+          <div class="page-inner">
+            <div class="page-text"><span class="step-n">Step 4 of 4</span><h3>Everyone knows it's paid.</h3><p>The client gets a PDF receipt from your email address. Your team gets a Slack message or an email listing what sold and what didn't.</p>
+        <p>Every tote shows on one dashboard with its status and salesperson.</p></div>
+            <figure><img src="../images/tote/dashboard.jpg" width="1533" height="665" loading="lazy" alt="Totes dashboard listing five projects as Pending, Payment on hold, Partial balance due and Paid, with salespeople"><figcaption>Paid, part-paid, on hold and still waiting, by salesperson.</figcaption></figure>
+          </div>
+        </article>
+        <div class="flap-wrap" aria-hidden="true"><div class="flap" id="flap"></div></div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <section class="section-header">
-      <h2>Where the money gets stuck.</h2>
-    </section>
-    <section class="content">
-      <ul class="custom-bullets">
-        <li>The selections go out as a PDF. Then a signature request. Then an invoice. Then a call to ask if they saw the invoice.</li>
-        <li>A $40,000 selection sits in an inbox because nothing on the page asks the client to decide.</li>
-        <li>Your team spends Friday chasing deposits instead of placing orders.</li>
+<section class="wrap sec" aria-labelledby="disc-h">
+  <h2 id="disc-h">Give them a reason to say yes today.</h2>
+  <div class="step">
+    <div>
+      <p>Big orders make clients hesitate. Put the reason to commit on the order itself.</p>
+      <ul class="arrows">
+        <li>5% off for paying up front, 2% for doing more than one room, 2% for deciding quickly. Change the amounts or add your own.</li>
+        <li>Discounts stack, and each one shows as its own line, so the client sees what they're saving.</li>
+        <li>Credit a deposit you already collected.</li>
+        <li>Charge part of the total now and collect the rest before delivery.</li>
       </ul>
-      <p>Tote puts the selections, your terms and the payment on one page, so the client can finish in one sitting.</p>
-    </section>
+    </div>
+    <figure class="narrow"><img src="../images/tote/order-summary.jpg" width="761" height="1139" loading="lazy" alt="Order summary showing Pay Up Front and Multi-Room discounts, a $1,500 deposit applied, and 50% due today"><figcaption>$2,384 in discounts, the $1,500 deposit credited, half due today.</figcaption></figure>
+  </div>
+</section>
 
-    <section class="section-header">
-      <h2>How a tote works.</h2>
-    </section>
-    <section class="content">
-      <div class="feature-row">
-        <div>
-          <span class="step-number">Step 1</span>
-          <h3>Build it where you already spec.</h3>
-          <p>Tick the items in your Gather project and click Create Tote. Photos, SKUs, quantities and prices come over as they are, so nobody retypes a spec sheet. Not on Gather? Upload a spreadsheet.</p>
-          <p>Set the deposit, the amount due today and any discounts before the link goes out.</p>
-        </div>
-        <figure class="shot">
-          <a href="../images/tote/create-tote.jpg"><img src="../images/tote/create-tote.jpg" width="930" height="740" loading="lazy" alt="Tote settings with Apply deposit, Apply partial payment at 50% now, and the Pay Up Front and Multi-Room discounts checked" /></a>
-          <figcaption>Deposit, partial payment and discounts, set per tote.</figcaption>
-        </figure>
-      </div>
+<section class="wrap sec" aria-labelledby="who-h">
+  <h2 id="who-h">Who it's for.</h2>
+  <div class="cards3">
+    <div class="card"><h3><a href="interior-design/" target="_blank" rel="noopener">Interior Designers</a></h3><p>FF&amp;E from Gather to a paid order. A multi-room discount gets you the whole house instead of one room at a time.</p></div>
+    <div class="card"><h3><a href="kitchen-bath/" target="_blank" rel="noopener">Kitchen &amp; Bath Designers</a></h3><p>Tile by the square foot, fixtures, hardware. Lock the cabinet package so it can't be taken out.</p></div>
+    <div class="card"><h3><a href="home-remodeling/" target="_blank" rel="noopener">Home Remodelers</a></h3><p>Collect the deposit before you order. Collect the balance before delivery. Know the moment it's paid.</p></div>
+  </div>
+</section>
 
-      <div class="feature-row flip">
-        <div>
-          <span class="step-number">Step 2</span>
-          <h3>They decide item by item.</h3>
-          <p>Items are grouped by room with photos, quantities and prices. Your client taps Yes or No on each one. No account, no download, works on a phone.</p>
-          <p>Lock the items the job depends on so they can't be dropped. When the client pays, your team sees what they said no to, so you know what to follow up on.</p>
-        </div>
-        <figure class="shot">
-          <a href="../images/tote/client-decline.jpg"><img src="../images/tote/client-decline.jpg" width="1600" height="1066" loading="lazy" alt="Mudroom and primary bath items on a tote, with the brass wall sconce marked No" /></a>
-          <figcaption>The client passed on the sconces. Everything else stays in the order.</figcaption>
-        </figure>
-      </div>
-
-      <div class="feature-row">
-        <div>
-          <span class="step-number">Step 3</span>
-          <h3>Terms and payment in the same step.</h3>
-          <p>Before they can pay, your client reads your terms and clicks I Agree. Then they pay by card. Your terms print on their receipt.</p>
-          <p>That replaces the separate signature request and the separate invoice.</p>
-        </div>
-        <figure class="shot">
-          <a href="../images/tote/terms-agree.jpg"><img src="../images/tote/terms-agree.jpg" width="1600" height="1066" loading="lazy" alt="Checkout page with the firm's Terms of Service open and an I Agree button" /></a>
-          <figcaption>Your terms, accepted before the card is charged.</figcaption>
-        </figure>
-      </div>
-
-      <div class="feature-row flip">
-        <div>
-          <span class="step-number">Step 4</span>
-          <h3>Everyone knows it's paid.</h3>
-          <p>The client gets a PDF receipt from your email address. Your team gets a Slack message, text or email listing what sold and what didn't.</p>
-          <p>Every tote shows on one dashboard with its status and salesperson.</p>
-        </div>
-        <figure class="shot">
-          <a href="../images/tote/dashboard.jpg"><img src="../images/tote/dashboard.jpg" width="1533" height="665" loading="lazy" alt="Totes dashboard listing five projects as Pending, Payment on hold, Partial balance due and Paid, with salespeople" /></a>
-          <figcaption>Paid, part-paid, on hold and still waiting, by salesperson.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section-header">
-      <h2>Give them a reason to say yes today.</h2>
-    </section>
-    <section class="content">
-      <div class="feature-row">
-        <div>
-          <p>Big orders make clients hesitate. Put the reason to commit on the order itself.</p>
-          <ul class="custom-bullets">
-            <li>5% off for paying up front, 2% for doing more than one room, 2% for deciding quickly. Change the amounts or add your own.</li>
-            <li>Discounts stack, and each one shows as its own line, so the client sees what they're saving.</li>
-            <li>Credit a deposit you already collected.</li>
-            <li>Charge part of the total now and collect the rest before delivery.</li>
-          </ul>
-        </div>
-        <figure class="shot narrow">
-          <a href="../images/tote/order-summary.jpg"><img src="../images/tote/order-summary.jpg" width="761" height="1139" loading="lazy" alt="Order summary showing Pay Up Front and Multi-Room discounts, a $1,500 deposit applied, and 50% due today" /></a>
-          <figcaption>$2,384 in discounts, the $1,500 deposit credited, half due today.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section-header">
-      <h2>Your gateway. Your accounts.</h2>
-    </section>
-    <section class="content">
-      <div class="feature-row flip">
-        <div>
-          <p>Card payments run through your own Authorize.net, QuickBooks Payments or Chipd account, at the rate you already pay. The money lands in your merchant account. We don't take a cut.</p>
-          <p>Receipts go out from your email. Alerts go to your Slack or your phone.</p>
-          <p>Use a different gateway or messaging tool? Tell us. We add new ones for a firm once they're ready to use them.</p>
-        </div>
-        <figure class="shot">
-          <a href="../images/tote/payments-settings.jpg"><img src="../images/tote/payments-settings.jpg" width="981" height="978" loading="lazy" alt="Payments settings listing Chipd, Authorize.net, QuickBooks and Apple Pay, with one active gateway" /></a>
-          <figcaption>One active gateway at a time. You choose which.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section-header">
-      <h2>After they pay.</h2>
-    </section>
-    <section class="content">
-      <ul class="custom-bullets">
-        <li>A tote left unpaid for 5 days sends the salesperson a reminder.</li>
-        <li>If a payment is held for review or doesn't finish, the owner gets an email and the tote is flagged. Held Authorize.net payments are checked every 15 minutes and clear on their own.</li>
-        <li>Part-paid totes stay on the dashboard, with reminders, until someone marks the balance paid.</li>
-        <li>Sent the wrong one? Void it and the link stops working.</li>
-        <li>Export paid and unpaid totes by date range for your bookkeeper.</li>
+<section class="wrap sec" id="pricing" aria-labelledby="price-h">
+  <h2 id="price-h">Two plans. Your first month is free.</h2>
+  <p class="sub">The free month starts when you send your first tote, so it's spent on real clients. There's no contract and no setup fee, and neither plan takes anything from your payments.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Studio</h3>
+      <p class="plan-for">For solo designers and small studios.</p>
+      <p class="plan-price"><b>$149</b> a month</p>
+      <ul class="arrows">
+        <li>Up to 3 logins</li>
+        <li>Totes, payments through your own gateway, discounts and part payments</li>
+        <li>The Gather extension and spreadsheet upload</li>
+        <li>Receipts from your email and email alerts for your team</li>
       </ul>
-    </section>
-
-    <section class="section-header">
-      <h2>Watch a walkthrough.</h2>
-    </section>
-    <section class="video-embed">
-      <iframe
-        src="https://www.youtube-nocookie.com/embed/YEuInqG4YJk?mute=1"
-        title="Tote walkthrough"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen
-      ></iframe>
-    </section>
-
-    <section class="section-header">
-      <h2>Who it's for.</h2>
-    </section>
-    <section class="content">
-      <div class="services-grid">
-        <div class="service-item">
-          <h3><a href="interior-design/">Interior Designers</a></h3>
-          <p>FF&amp;E from Gather to a paid order. A multi-room discount gets you the whole house instead of one room at a time.</p>
-          <p><a href="interior-design/">Learn more →</a></p>
-        </div>
-        <div class="service-item">
-          <h3><a href="kitchen-bath/">Kitchen &amp; Bath Designers</a></h3>
-          <p>Tile by the square foot, fixtures, hardware. Lock the cabinet package so it can't be taken out.</p>
-          <p><a href="kitchen-bath/">Learn more →</a></p>
-        </div>
-        <div class="service-item">
-          <h3><a href="home-remodeling/">Home Remodelers</a></h3>
-          <p>Collect the deposit before you order. Collect the balance before delivery. Know the moment it's paid.</p>
-          <p><a href="home-remodeling/">Learn more →</a></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-header">
-      <h2>Read more.</h2>
-    </section>
-    <section class="content">
-      <ul class="blog-list">
-        <li><a href="replace-pdf-proposals/"><span class="blog-number">01</span><span class="blog-title">Replace PDF proposals</span></a></li>
-        <li><a href="client-approval-software/"><span class="blog-number">02</span><span class="blog-title">Client approval without the email chain</span></a></li>
-        <li><a href="../blog/collect-payment-before-ordering/"><span class="blog-number">03</span><span class="blog-title">How to collect payment from clients before you place the order</span></a></li>
+    </div>
+    <div class="plan is-main">
+      <h3>Firm</h3>
+      <p class="plan-for">For design and remodel firms with a sales team.</p>
+      <p class="plan-price"><b>$299</b> a month</p>
+      <ul class="arrows">
+        <li>Up to 15 logins</li>
+        <li>Everything in Studio</li>
+        <li>Slack alerts, routed by salesperson</li>
+        <li>Pipedrive, and webhooks for Zapier, Make or your own system</li>
       </ul>
-    </section>
+    </div>
+  </div>
+  <p class="plan-note">Pay for a year up front and get two months free: $1,490 for Studio, $2,990 for Firm. We set up every firm ourselves, and that's included.</p>
+</section>
 
-    <section class="section-header">
-      <h2>Questions.</h2>
-    </section>
-    <section class="content">
-      <h3>What does Tote cost?</h3>
-      <p>$250/month, flat. Not per seat, not per transaction.</p>
+<section class="wrap sec" id="questions" aria-labelledby="q-h">
+  <h2 id="q-h">Questions.</h2>
+  <form class="ask" id="ask" role="search" autocomplete="off">
+    <label for="ask-q">Ask about Tote in your own words</label>
+    <div class="ask-row">
+      <input id="ask-q" type="search" placeholder="For example: can my client pay half now and half later?" maxlength="200">
+      <button class="cta" type="submit">Ask</button>
+    </div>
+    <p class="ask-hint" id="ask-hint">Every answer here was written by us. The search runs in your browser and only picks the closest one.</p>
+  </form>
+  <div class="ask-out" id="ask-out" aria-live="polite"></div>
+  <p class="faq-head">Or browse the common ones.</p>
+  <div class="faq">
+    <details open><summary>Can we try it first?</summary><p>Yes. Your first month is free, starting when you send your first tote. If Tote isn't for you, you leave with nothing owed.</p></details>
+    <details><summary>Is there a contract or a setup fee?</summary><p>No. You pay month to month, or yearly for two months free, and we set your firm up ourselves as part of the plan.</p></details>
+    <details><summary>Is there an e-signature?</summary><p>Your client has to agree to your terms before they can pay, and the terms print on their receipt. There's no separate document to sign and chase.</p></details>
+    <details><summary>Whose payment processor handles the transaction?</summary><p>Yours. Tote works with Authorize.net and Chipd. Client payments go into your account at your own rate, and we don't add a fee on top. Use something else? We'll add it when you're ready to use it.</p></details>
+    <details><summary>What does the Chrome extension do?</summary><p>It adds a Create Tote button to your Gather project, so the items, photos and prices come straight over. <a href="https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" target="_blank" rel="noopener">Get it from the Chrome Web Store.</a></p></details>
+    <details><summary>Does it work with my CRM?</summary><p>If you use Pipedrive, connect it once and every paid tote adds a note and the receipt to the client's deal. For other tools, Tote can send each payment to a webhook that Zapier, Make or your own system picks up.</p></details>
+    <details><summary>Who owns the data?</summary><p>You do. Payments settle in your merchant account, receipts go out from your email. If you cancel, we give you a full export of your data and then delete it from Tote.</p></details>
+    <details><summary>Can my whole team use it?</summary><p>Yes. Each staff member gets their own login and manages their own totes. Owners see everything across the firm on one dashboard.</p></details>
+    <details><summary>What's involved in setup?</summary><p>We set it up with you: your gateway, your email, your Slack or email alerts, your logo, colors and terms. It usually takes a day or two. Your clients see your name on every tote, not ours.</p></details>
+    <details><summary>Why can't I just sign up?</summary><p>We take on a few firms at a time and set each one up ourselves. That way setup gets done right and we stay close to how you actually work.</p></details>
+    <details><summary>Can I edit a tote after I've sent it?</summary><p>No. A tote is fixed once sent. If something changes, send a new one and void the old one.</p></details>
+    <details><summary>How long does a link last?</summary><p>7 days. After that, send a new one.</p></details>
+    <details><summary>Can I keep the link private?</summary><p>Yes. Add the client's phone number and they'll confirm it before they can see the tote.</p></details>
+    <details><summary>Does my client need an account?</summary><p>No. They open the link on any device and go straight to the selections.</p></details>
+  </div>
+</section>
 
-      <h3>Will my price change later?</h3>
-      <p>Not if you're one of our first 10 clients. That $250/month founding rate is locked in for as long as you're a customer, even as pricing changes for anyone who joins after.</p>
+<section class="wrap sec closing" aria-labelledby="end-h">
+  <h2 id="end-h">Built with a remodeler in the Hamptons.</h2>
+  <p>Tote started in 2024 as a custom build for <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a>, and they still use it for client orders today. The idea came from their owner and their sales and design team; we built it and keep it running.</p>
+  <p>We take on a few firms at a time and set each one up ourselves. If you spend too much time chasing signatures and deposits, tell us how you work now.</p>
+  <div class="actions"><a class="cta" href="../index.html#contact">Request access</a></div>
+</section>
 
-      <h3>Is there an e-signature?</h3>
-      <p>Your client has to agree to your terms before they can pay, and the terms print on their receipt. There's no separate document to sign and chase.</p>
+<div class="wrap foot" role="contentinfo">
+  <span>&copy; 2026 <a href="../index.html">Stoney Point Software LLC</a>. Tote is built and run by Stoney Point Software.</span>
+  <span><a href="mailto:howard@stoneypointsoftware.com">howard@stoneypointsoftware.com</a> &middot; <a href="tel:+2135346018">(213) 534-6018</a></span>
+</div>
 
-      <h3>Whose payment processor handles the transaction?</h3>
-      <p>Yours. Tote works with Authorize.net, QuickBooks Payments and Chipd. Client payments go into your account at your own rate, and we don't add a fee on top. Use something else? We'll add it when you're ready to use it.</p>
 
-      <h3>Who owns the data?</h3>
-      <p>You do. Payments settle in your merchant account, receipts go out from your email, and you can export your tote report whenever you want.</p>
+<div class="overlay" id="overlay" hidden>
+  <div class="shell" role="dialog" aria-modal="true" aria-labelledby="bar-title">
+    <div class="bar"><span id="bar-title">Trying <b id="bar-firm"></b>'s tote as the client. Nothing is charged.</span><button type="button" class="x" id="close">Close</button></div>
+    <div class="m" id="m" style="position: relative"></div>
+  </div>
+</div>
 
-      <h3>Can my whole team use it?</h3>
-      <p>Yes. Each staff member gets their own login and manages their own totes. Owners see everything across the firm on one dashboard.</p>
+<script>
+(function () {
+  var FIRMS = [
+    { firm: "Carver Design Build", kind: "remodel", color: "#1f4e5f", project: "Henderson Kitchen", status: "paid", deposit: 2000, items: [
+      ["Kitchen", "Painted shaker cabinets", "24 boxes", 16800, "shaker", "locked"],
+      ["Kitchen", "Quartz countertop, white", "58 sq ft", 4350, "quartz", "yes"],
+      ["Kitchen", "Ceramic subway tile, 3x6", "34 sq ft", 310, "mosaic", "yes"],
+      ["Kitchen", "Pull-down faucet, stainless", "1", 329, "nickel", "yes"],
+      ["Kitchen", "Black cabinet pulls, 5\"", "32", 224, "black", "yes"],
+      ["Kitchen", "Range hood, 30\" stainless", "1", 899, "nickel", "no"] ] },
+    { firm: "Meyer Interiors", kind: "design", color: "#6b3e4f", project: "Lopez Living Room", status: "partial", partial: { pct: 50, label: "50% deposit" }, items: [
+      ["Living Room", "Sectional sofa, performance fabric", "1", 4200, "linen", "yes"],
+      ["Living Room", "Wool area rug, 9 x 12", "1", 1450, "rug", "yes"],
+      ["Living Room", "Accent chairs", "2", 1980, "boucle", "no"],
+      ["Living Room", "Oak coffee table", "1", 780, "oakvanity", "yes"],
+      ["Living Room", "Lined drapery panels", "4", 1120, "linen", "yes"] ] },
+    { firm: "Brennan Construction", kind: "remodel", color: "#4b5a2f", project: "Walsh Renovation", status: "paid", items: [
+      ["Whole House", "Luxury vinyl plank flooring", "1,400 sq ft", 6300, "floor", "locked"],
+      ["Mudroom", "Porcelain floor tile, 12x24", "40 sq ft", 480, "travertine", "yes"],
+      ["Powder Room", "Pedestal sink", "1", 265, "tub", "yes"],
+      ["Powder Room", "Vanity light, 3-light", "1", 189, "agedbrass", "yes"] ] },
+    { firm: "Kim Interior Design", kind: "design", color: "#8a4b2a", project: "Shah Primary Bedroom", status: "sent", items: [
+      ["Primary Bedroom", "Upholstered bed, king", "1", 2100, "channel", "yes"],
+      ["Primary Bedroom", "Blackout roman shades", "3", 1350, "linen", "yes"],
+      ["Primary Bedroom", "Bedside lamps", "pair", 420, "alabaster", "yes"],
+      ["Primary Bedroom", "Wool area rug, 8 x 10", "1", 1600, "rug", "yes"] ] },
+    { firm: "Delgado Kitchen & Bath", kind: "remodel", color: "#234a7a", project: "Murphy Primary Bath", status: "paid", items: [
+      ["Primary Bath", "Alcove tub, 60\"", "1", 780, "tub", "yes"],
+      ["Primary Bath", "Porcelain floor tile", "62 sq ft", 620, "mosaic", "yes"],
+      ["Primary Bath", "Double vanity, 60\"", "1", 1890, "oakvanity", "yes"],
+      ["Primary Bath", "Shower valve and trim, brushed nickel", "1", 465, "nickel", "no"] ] },
+    { firm: "Amy Russo Interiors", kind: "design", color: "#2e5d4b", project: "Goldberg Dining Room", status: "paid", deposit: 1500, items: [
+      ["Dining Room", "Dining table, seats 6", "1", 2400, "walnut", "yes"],
+      ["Dining Room", "Upholstered dining chairs", "6", 1500, "boucle", "yes"],
+      ["Dining Room", "Chandelier", "1", 690, "agedbrass", "yes"],
+      ["Dining Room", "Wallpaper", "5 rolls", 450, "grasscloth", "yes"] ] },
+    { firm: "Tri-County Remodeling", kind: "remodel", color: "#45495a", project: "Nguyen Kitchen", status: "partial", partial: { pct: 30, label: "30% to order" }, items: [
+      ["Kitchen", "Stock cabinets, white", "22 boxes", 9800, "shaker", "locked"],
+      ["Kitchen", "Granite countertop", "52 sq ft", 3120, "quartz", "yes"],
+      ["Kitchen", "Undermount sink, stainless", "1", 410, "nickel", "yes"],
+      ["Kitchen", "Cabinet knobs", "38", 190, "black", "no"],
+      ["Laundry", "Vinyl floor tile", "36 sq ft", 160, "cement", "yes"] ] },
+    { firm: "Park Interior Design", kind: "design", color: "#7a6332", project: "Diaz Kids' Rooms", status: "paid", items: [
+      ["Kids' Rooms", "Bunk bed, twin", "1", 1150, "walnut", "yes"],
+      ["Kids' Rooms", "Roman shades", "3", 540, "stripe", "yes"],
+      ["Kids' Rooms", "Wallpaper", "4 rolls", 360, "botanical", "no"],
+      ["Playroom", "Storage bench", "1", 380, "oakvanity", "yes"] ] }
+  ].map(function (f) {
+    f.items = f.items.map(function (r, i) { return { id: i, area: r[0], name: r[1], qty: r[2], price: r[3], sw: r[4], st: r[5] }; });
+    return f;
+  });
 
-      <h3>What's involved in setup?</h3>
-      <p>We set it up with you: your gateway, your email, your Slack or text alerts, your logo, colors and terms. Your clients see your name on every tote, not ours.</p>
+  var SHIPPING_RATE = 0.03, TAX_RATE = 0.0825;
+  var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-      <h3>Why can't I just sign up?</h3>
-      <p>We take on a few firms at a time and set each one up ourselves. That way setup gets done right and we stay close to how you actually work.</p>
+  // Mirrors the order summary on the real checkout page.
+  function totals(f, chosen) {
+    var sub = chosen.reduce(function (s, it) { return s + it.price; }, 0);
+    var ship = Math.round(sub * SHIPPING_RATE * 100) / 100;
+    var tax = Math.round(sub * TAX_RATE * 100) / 100;
+    var dep = sub > 0 ? (f.deposit || 0) : 0;
+    var total = sub + ship + tax - dep;
+    var t = { sub: sub, ship: ship, tax: tax, dep: dep, total: total };
+    if (f.partial) { t.today = Math.round(total * f.partial.pct) / 100; t.balance = total - t.today; }
+    return t;
+  }
 
-      <h3>Can I edit a tote after I've sent it?</h3>
-      <p>No. A tote is fixed once sent. If something changes, send a new one and void the old one.</p>
+  /* ---------- Mini totes in the spiral ---------- */
+  function miniTote(f, focusable) {
+    var card = el("div", "tote");
+    card.style.setProperty("--brand", f.color);
+    if (focusable) { card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "Try " + f.firm + "'s tote for " + f.project); }
+    var head = el("div", "t-head");
+    head.append(el("span", "t-firm", f.firm), el("span", "t-proj", f.project));
+    var body = el("div", "t-body");
+    body.append(el("div", "t-area", f.items[0].area));
+    f.items.slice(0, 3).forEach(function (it) {
+      var row = el("div", "t-row");
+      var name = el("span", "t-name");
+      name.append(el("b", null, it.name), el("span", null, usd0.format(it.price)));
+      var yn = el("span", "yn " + it.st, it.st === "yes" ? "YES" : it.st === "no" ? "NO" : "Included");
+      row.append(el("span", "sw sw-" + it.sw), name, yn);
+      body.append(row);
+    });
+    if (f.items.length > 3) body.append(el("div", "t-more", "+ " + (f.items.length - 3) + " more"));
+    var foot = el("div", "t-foot");
+    var chosen = f.items.filter(function (it) { return it.st !== "no"; });
+    var t = totals(f, chosen);
+    if (f.status === "paid") foot.append(el("span", "t-status paid", "Paid in full"), el("span", "t-amt", usd0.format(t.total)));
+    else if (f.status === "partial") foot.append(el("span", "t-status partial", "Deposit paid"), el("span", "t-amt", usd0.format(t.today) + " today"));
+    else foot.append(el("span", "t-status sent", "Sent to client"), el("span", "t-amt", f.items.length + " items"));
+    card.append(head, body, foot, el("span", "fog"));
+    card.addEventListener("click", function () { if (!moved) openDemo(f); });
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDemo(f); } });
+    return card;
+  }
 
-      <h3>How long does a link last?</h3>
-      <p>7 days. After that, send a new one.</p>
+  var stage = document.getElementById("stage"), helix = document.getElementById("helix");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cards = [], perTurn = 8, radius = 0, drop = 0;
+  var spin = 0, velocity = 0, AUTO = reduce ? 0 : 0.0045, last = null, running = false, visible = true, paused = false;
+  var dragging = false, dragX = 0, dragT = 0, downX = 0, moved = false;
 
-      <h3>Can I keep the link private?</h3>
-      <p>Yes. Add the client's phone number and they'll confirm it before they can see the tote.</p>
+  for (var r = 0; r < 2; r++) FIRMS.forEach(function (f) {
+    var c = miniTote(f, r === 0);
+    helix.appendChild(c);
+    cards.push({ el: c, fog: c.querySelector(".fog") });
+  });
 
-      <h3>Does my client need an account?</h3>
-      <p>No. They open the link on any device and go straight to the selections.</p>
-    </section>
+  function measure() {
+    var w = cards[0].el.offsetWidth, h = cards[0].el.offsetHeight;
+    perTurn = window.innerWidth < 900 ? 7 : 8;
+    radius = perTurn * w * 1.12 / (2 * Math.PI);
+    drop = h * (window.innerWidth < 900 ? 0.2 : 0.16);
+    stage.style.perspective = Math.round(radius * 3.6) + "px";
+  }
+  function draw() {
+    var shift = spin / (360 / perTurn), n = cards.length;
+    for (var i = 0; i < n; i++) {
+      var u = ((i + shift) % n + n) % n, angle = u * 360 / perTurn, y = (u - (n - 1) / 2) * drop;
+      cards[i].el.style.transform = "translate3d(0," + y.toFixed(1) + "px,0) rotateY(" + angle.toFixed(2) + "deg) translateZ(" + radius.toFixed(1) + "px)";
+      var away = Math.min(1, Math.max(0, (0.55 - Math.cos(angle * Math.PI / 180)) / 1.4));
+      cards[i].fog.style.opacity = (Math.round(away * 30) / 30 * 0.9).toFixed(2);
+    }
+  }
+  function tick(t) {
+    if (last === null) last = t;
+    var dt = Math.min(t - last, 50); last = t;
+    if (!dragging) { velocity += (AUTO - velocity) * Math.min(1, dt / 700); spin += velocity * dt; }
+    draw();
+    if (visible && !paused && !document.hidden && (AUTO !== 0 || Math.abs(velocity) > 0.0005 || dragging)) requestAnimationFrame(tick);
+    else { running = false; last = null; }
+  }
+  function start() { if (!running && !paused) { running = true; requestAnimationFrame(tick); } }
 
-    <section class="section-header no-rule">
-      <h2>Built with a remodeler in the Hamptons.</h2>
-    </section>
-    <section class="content">
-      <p>
-        Tote started as a custom build for <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a>, and they still use it for client orders today.
-      </p>
-      <p>
-        We take on a few firms at a time and set each one up ourselves. If you spend too much time chasing signatures and deposits, tell us how you work now.
-      </p>
-      <div class="cta">
-        <a href="../index.html#contact">Request access →</a>
-      </div>
-    </section>
-  </main>
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    dragging = true; moved = false; dragX = downX = e.clientX; dragT = e.timeStamp; velocity = 0;
+    stage.classList.add("dragging"); start();
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    if (Math.abs(e.clientX - downX) > 6) moved = true;
+    var dx = e.clientX - dragX, dt = Math.max(e.timeStamp - dragT, 1), delta = dx * 0.25;
+    spin += delta; velocity = Math.max(-0.7, Math.min(0.7, velocity * 0.6 + (delta / dt) * 0.4));
+    dragX = e.clientX; dragT = e.timeStamp;
+  });
+  var release = function () { if (dragging) { dragging = false; stage.classList.remove("dragging"); start(); } };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); }).observe(stage);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) start(); });
+  window.addEventListener("resize", function () { measure(); draw(); });
 
-  <!-- footer: generated from _partials/footer.html by scripts/build.mjs. Edit the partial, not this block. -->
-  <footer class="site-footer">
-    <p class="footer-contact">
-      <a href="mailto:howard@stoneypointsoftware.com">howard@stoneypointsoftware.com</a> ·
-      <a href="tel:+2135346018">(213) 534-6018</a>
-    </p>
-    <p>© 2026 Stoney Point Software LLC</p>
-    <p>
-      <a href="../index.html#work">Work</a> ·
-      <a href="../tote/">Tote</a> ·
-      <a href="../blog/">Blog</a> ·
-      <a href="../index.html#contact">Contact</a> ·
-      <a href="https://www.linkedin.com/company/stoney-point-software" target="_blank" rel="noopener">LinkedIn</a> ·
-      <a href="https://x.com/WorkWithHoward" target="_blank" rel="noopener">Howard on X</a>
-    </p>
-  </footer>
-  <!-- /footer -->
-  <script src="../scroll-effects.js"></script>
+  /* ---------- The tote you can try ---------- */
+  var overlay = document.getElementById("overlay"), m = document.getElementById("m");
+  var cur = null, sel = {}, termsOk = false, opener = null;
+
+  function header(f, subtitle) {
+    var h = el("header", "m-head");
+    var mid = el("div", "m-mid");
+    mid.append(el("p", "n", f.firm), el("p", "s", subtitle));
+    var sec = el("div", "m-secure");
+    sec.innerHTML = "This is a secure portal.<br>If you have any problems<br>contact your designer.";
+    h.append(el("div", "m-logo", f.firm), mid, sec);
+    return h;
+  }
+
+  function showTote(info) {
+    var f = cur;
+    m.textContent = "";
+    m.append(header(f, "Select your products to add them to your cart. Reject any items you are not ready to purchase and your designer will be alerted."));
+    var body = el("div", "m-body");
+    var areas = [];
+    f.items.forEach(function (it) { if (areas.indexOf(it.area) < 0) areas.push(it.area); });
+    areas.forEach(function (a) {
+      var sec = el("section", "m-area");
+      sec.append(el("h2", null, a));
+      var grid = el("div", "m-grid");
+      f.items.filter(function (it) { return it.area === a; }).forEach(function (it) {
+        var card = el("div", "m-item");
+        var txt = el("div", "txt");
+        txt.append(el("h3", null, it.name), el("div", "p", usd.format(it.price)), el("div", "q", "Quantity: " + it.qty));
+        card.append(el("div", "sw sw-" + it.sw), txt);
+        if (it.st !== "locked") {
+          var inc = el("div", "inc");
+          var yes = el("button", "yb", "Yes"), no = el("button", "yb", "No");
+          yes.type = no.type = "button";
+          var paint = function () {
+            yes.className = "yb" + (sel[it.id] ? " on-yes" : ""); yes.setAttribute("aria-pressed", String(!!sel[it.id]));
+            no.className = "yb" + (!sel[it.id] ? " on-no" : ""); no.setAttribute("aria-pressed", String(!sel[it.id]));
+          };
+          yes.addEventListener("click", function () { sel[it.id] = true; paint(); });
+          no.addEventListener("click", function () { sel[it.id] = false; paint(); });
+          paint();
+          inc.append(el("span", null, "Include in Order:"), yes, no);
+          card.append(inc);
+        }
+        grid.append(card);
+      });
+      sec.append(grid);
+      body.append(sec);
+    });
+    if (info) body.append(el("p", "m-info", info));
+    var go = el("button", "m-btn", "Proceed to Checkout");
+    go.type = "button";
+    go.addEventListener("click", function () {
+      var chosen = f.items.filter(function (it) { return sel[it.id]; });
+      if (!chosen.length) { showTote("No items were selected for purchase. Your designer will follow up shortly."); m.scrollTop = m.scrollHeight; return; }
+      termsOk = false; showCheckout();
+    });
+    body.append(go);
+    m.append(body);
+  }
+
+  function row(label, value, cls) { var r = el("div", "row" + (cls ? " " + cls : "")); r.append(el("span", null, label), el("span", null, value)); return r; }
+
+  function showCheckout() {
+    var f = cur;
+    var chosen = f.items.filter(function (it) { return sel[it.id]; });
+    var t = totals(f, chosen);
+    m.textContent = "";
+    m.scrollTop = 0;
+    m.append(header(f, "All transactions are secure and encrypted."));
+    var body = el("div", "m-body");
+    var co = el("div", "co");
+
+    var pay = el("div", "panel");
+    pay.append(el("div", "card-slot", "In a real tote, the card form from the firm's own payment processor goes here, with Apple Pay or Google Pay where it's set up. This demo doesn't take a card."));
+    var tl = el("div", "terms-line");
+    tl.append(el("span", null, "Terms of Service"), el("b", termsOk ? "ok" : null, termsOk ? "Accepted" : "Not accepted yet"));
+    pay.append(tl);
+    var payBtn = el("button", "m-btn", "Pay Securely Now");
+    payBtn.type = "button"; payBtn.style.width = "100%"; payBtn.style.margin = "0";
+    payBtn.disabled = !termsOk;
+    payBtn.addEventListener("click", function () { showDone(t); });
+    var review = el("button", "linkbtn", "Review Terms of Service");
+    review.type = "button";
+    review.addEventListener("click", showTerms);
+    pay.append(payBtn, review);
+    if (!termsOk) pay.append(el("div", "terms-line", "Open the terms and click I Agree to turn on the Pay button."));
+    var back = el("button", "linkbtn", "Back to the selections");
+    back.type = "button";
+    back.addEventListener("click", function () { showTote(); });
+    pay.append(back);
+
+    var os = el("div", "panel os");
+    var h = el("h2");
+    h.append(el("span", null, "Order Summary"), el("span", null, usd.format(t.today != null ? t.today : t.total)));
+    os.append(h);
+    var list = el("div", "os-items");
+    chosen.forEach(function (it) {
+      var r = el("div", "os-it"), l = el("div");
+      l.append(el("p", null, it.name), el("p", "q", "Qty: " + it.qty));
+      r.append(l, el("span", null, usd.format(it.price)));
+      list.append(r);
+    });
+    os.append(list);
+    os.append(row("Subtotal:", usd.format(t.sub)));
+    os.append(row("Shipping/Handling and Warehousing Delivery Fee:", usd.format(t.ship)));
+    os.append(row("Sales Tax (" + (TAX_RATE * 100).toFixed(2) + "%):", usd.format(t.tax)));
+    if (t.dep > 0) os.append(row("Deposit Applied:", "-" + usd.format(t.dep)));
+    os.append(row("Total:", usd.format(t.total), "total"));
+    if (t.today != null) {
+      os.append(row("Due Today (" + f.partial.label + "):", usd.format(t.today), "today"));
+      os.append(row("Balance Due (collected before delivery):", usd.format(t.balance)));
+    }
+    co.append(pay, os);
+    body.append(co);
+    m.append(body);
+  }
+
+  function showTerms() {
+    var f = cur;
+    var layer = el("div", "terms");
+    var box = el("div", "box");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Terms of Service");
+    box.append(el("h2", null, "Terms of Service"));
+    box.append(el("p", null, f.firm + " orders each item once this payment clears. Special-order items can't be returned once ordered. Delivery is scheduled with you after everything arrives at our warehouse."));
+    box.append(el("p", null, "These are example terms. Each firm writes its own, and the client must agree to them before the card is charged."));
+    var agree = el("button", "m-btn", "I Agree");
+    agree.type = "button"; agree.style.margin = "4px 0 0";
+    agree.addEventListener("click", function () { termsOk = true; layer.remove(); showCheckout(); });
+    var cancel = el("button", "linkbtn", "Close");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () { layer.remove(); });
+    box.append(agree, cancel);
+    layer.append(box);
+    m.append(layer);
+    layer.style.top = m.scrollTop + "px";
+    layer.style.bottom = "auto"; layer.style.height = m.clientHeight + "px";
+    agree.focus();
+  }
+
+  function showDone(t) {
+    var f = cur;
+    var chosen = f.items.filter(function (it) { return sel[it.id]; });
+    var declined = f.items.filter(function (it) { return !sel[it.id]; });
+    m.textContent = "";
+    m.scrollTop = 0;
+    m.append(header(f, "Welcome to your project tote"));
+    var d = el("div", "done");
+    var tick = el("div", "tick");
+    tick.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+    d.append(tick, el("h2", null, "Thank You For Your Purchase"), el("div", "rule"));
+    var p = el("p");
+    p.innerHTML = "A receipt has been sent to your email.<br>Our design team will be in touch with you shortly.";
+    d.append(p);
+    if (t.balance != null) d.append(el("p", null, "A balance of " + usd.format(t.balance) + " remains. We'll follow up to collect it before delivery."));
+    m.append(d);
+
+    var b = el("div", "behind");
+    b.append(el("h3", null, "What " + f.firm + " sees"));
+    var ul = el("ul");
+    [
+      "The tote shows as paid on their dashboard, with " + usd.format(t.today != null ? t.today : t.total) + " collected through their own payment processor.",
+      "Their team gets a Slack message or an email listing the " + chosen.length + " item" + (chosen.length === 1 ? "" : "s") + " that sold" + (declined.length ? " and the " + declined.length + " the client said no to, so they know what to follow up on." : "."),
+      "The client's PDF receipt goes out from the firm's own email address, with the terms they agreed to printed on it."
+    ].forEach(function (s) { ul.append(el("li", null, s)); });
+    b.append(ul);
+    var again = el("div", "again");
+    var other = el("button", "x", "Try another firm's tote");
+    other.type = "button";
+    other.addEventListener("click", closeDemo);
+    var req = el("a", "cta", "Request access");
+    req.href = "../index.html#contact"; req.target = "_blank"; req.rel = "noopener";
+    again.append(req, other);
+    b.append(again);
+    m.append(b);
+  }
+
+  function openDemo(f) {
+    cur = f; sel = {}; termsOk = false;
+    f.items.forEach(function (it) { sel[it.id] = true; });
+    opener = document.activeElement;
+    document.getElementById("bar-firm").textContent = f.firm;
+    overlay.style.setProperty("--brand", f.color);
+    showTote();
+    overlay.hidden = false;
+    paused = true;
+    document.getElementById("close").focus();
+  }
+  function closeDemo() {
+    overlay.hidden = true; paused = false; start();
+    if (opener && opener.focus) opener.focus();
+  }
+  document.getElementById("close").addEventListener("click", closeDemo);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeDemo(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || overlay.hidden) return;
+    var layer = m.querySelector(".terms");
+    if (layer) layer.remove(); else closeDemo();
+  });
+
+  measure(); draw(); start();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); draw(); });
+})();
+</script>
+
+<!-- The flow chart. Edit this JSON to change the boxes, wording, arrows, layout or timing; the script below only draws it.
+     nodes: id, label, sub, icon (list | tote | mail | paid | crm | bell), tone ("accent"), link {text, href}
+     edges: from, to, label, style ("dashed"), routes {layoutName: {from, to, offset}} for an arrow that loops around
+     layouts: the first whose minWidth fits is used. positions are [column, row]; halves are fine.
+     sequence: what appears, step by step. pulse: the path the green dot travels, [a, b] means both at once. -->
+<script type="application/json" id="flow-config">
+{
+  "label": "How a tote moves: your FF&E spec in Gather goes into Tote, Tote emails your client a link, the client pays, and the payment goes to your CRM and your team's alerts. Revisions go back to the spec.",
+  "timing": { "step": 270, "draw": 450, "pulseEvery": 2400, "pulseSpeed": 320 },
+  "nodes": [
+    { "id": "ffe", "icon": "list", "label": "Your FF&E spec", "sub": "Built in Gather and pulled into Tote in one click.", "link": { "text": "Tote extension for Chrome", "href": "https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" } },
+    { "id": "tote", "icon": "tote", "label": "Tote", "sub": "Selections, your terms and payment on one page.", "tone": "accent" },
+    { "id": "email", "icon": "mail", "label": "Your client's inbox", "sub": "One link. They say yes or no to each item on any phone." },
+    { "id": "paid", "icon": "paid", "label": "Paid", "sub": "They accept your terms and pay through your own gateway." },
+    { "id": "crm", "icon": "crm", "label": "Your CRM", "sub": "A note and the receipt on the Pipedrive deal." },
+    { "id": "alerts", "icon": "bell", "label": "Your team", "sub": "Slack or email with what sold." }
+  ],
+  "edges": [
+    { "from": "ffe", "to": "tote" },
+    { "from": "tote", "to": "email" },
+    { "from": "email", "to": "paid" },
+    { "from": "paid", "to": "crm" },
+    { "from": "paid", "to": "alerts" },
+    { "from": "paid", "to": "ffe", "label": "Revisions", "style": "dashed",
+      "routes": { "wide": { "from": "bottom", "to": "bottom", "offset": 48 }, "narrow": { "from": "right", "to": "right", "offset": 22 } } }
+  ],
+  "layouts": [
+    { "name": "wide", "minWidth": 900, "cols": 5, "rows": 3.5, "rowHeight": 100, "nodeWidth": 200,
+      "positions": { "ffe": [0, 1.05], "tote": [1, 1.05], "email": [2, 1.05], "paid": [3, 1.05], "crm": [4, 0.3], "alerts": [4, 1.85] } },
+    { "name": "narrow", "minWidth": 0, "cols": 2, "rows": 5.3, "rowHeight": 205, "nodeWidth": 250, "inset": 48,
+      "nodeWidths": { "crm": 168, "alerts": 168 },
+      "positions": { "ffe": [0.5, 0], "tote": [0.5, 1], "email": [0.5, 2], "paid": [0.5, 3], "crm": [0, 4.25], "alerts": [1, 4.25] } }
+  ],
+  "sequence": [["ffe"], ["ffe>tote"], ["tote"], ["tote>email"], ["email"], ["email>paid"], ["paid"], ["paid>crm", "paid>alerts"], ["crm", "alerts"], ["paid>ffe"]],
+  "pulse": ["ffe>tote", "tote>email", "email>paid", ["paid>crm", "paid>alerts"]]
+}
+</script>
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    list: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    tote: '<path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+    paid: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/>',
+    crm: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.4"/><path d="M5.5 16.5a4 4 0 0 1 7 0M15 9h3M15 13h3"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
+  };
+  var SIDES = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+  var GAP = 7;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function mk(tag, cls, svg) { var e = svg ? document.createElementNS(NS, tag) : document.createElement(tag); if (cls) e.setAttribute("class", cls); return e; }
+  function pt(p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }
+  function out(p, n, d) { return [p[0] + n[0] * d, p[1] + n[1] * d]; }
+  function anchor(b, side) {
+    return side === "top" ? [b.cx, b.y] : side === "bottom" ? [b.cx, b.y + b.h] : side === "left" ? [b.x, b.cy] : [b.x + b.w, b.cy];
+  }
+  // A polyline with rounded corners.
+  function rounded(pts, rad) {
+    var d = "M" + pt(pts[0]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p = pts[i - 1], c = pts[i], n = pts[i + 1];
+      var l1 = Math.hypot(c[0] - p[0], c[1] - p[1]), l2 = Math.hypot(n[0] - c[0], n[1] - c[1]);
+      var r = Math.min(rad, l1 / 2, l2 / 2);
+      d += " L" + pt([c[0] - (c[0] - p[0]) / l1 * r, c[1] - (c[1] - p[1]) / l1 * r]) +
+           " Q" + pt(c) + " " + pt([c[0] + (n[0] - c[0]) / l2 * r, c[1] + (n[1] - c[1]) / l2 * r]);
+    }
+    return d + " L" + pt(pts[pts.length - 1]);
+  }
+
+  function FlowChart(root, cfg) {
+    var self = this;
+    this.root = root; this.cfg = cfg; this.revealed = {}; this.onScreen = false; this.waiters = [];
+    this.t = Object.assign({ step: 400, draw: 650, pulseEvery: 2500, pulseSpeed: 300 }, cfg.timing || {});
+    root.classList.add("flow");
+    root.setAttribute("role", "group");
+    if (cfg.label) root.setAttribute("aria-label", cfg.label);
+
+    this.svg = mk("svg", "flow-edges", true);
+    this.svg.setAttribute("aria-hidden", "true");
+    var defs = mk("defs", null, true);
+    this.markerIds = {};
+    ["solid", "dashed"].forEach(function (kind) {
+      var id = "flow-arrow-" + kind + "-" + Math.random().toString(36).slice(2, 7);
+      var m = mk("marker", null, true);
+      [["id", id], ["viewBox", "0 0 10 10"], ["refX", "7"], ["refY", "5"], ["markerWidth", "8"], ["markerHeight", "8"], ["markerUnits", "userSpaceOnUse"], ["orient", "auto"]]
+        .forEach(function (a) { m.setAttribute(a[0], a[1]); });
+      var head = mk("path", "flow-arrowhead" + (kind === "dashed" ? " is-dashed" : ""), true);
+      head.setAttribute("d", "M2 1.5 7.5 5 2 8.5");
+      m.append(head); defs.append(m);
+      self.markerIds[kind] = id;
+    });
+    this.svg.append(defs);
+    root.append(this.svg);
+
+    this.nodes = {};
+    cfg.nodes.forEach(function (n) {
+      var e = mk("div", "flow-node" + (n.tone ? " is-" + n.tone : ""));
+      if (n.icon && ICONS[n.icon]) {
+        var ic = mk("svg", "flow-icon", true);
+        ic.setAttribute("viewBox", "0 0 24 24"); ic.setAttribute("aria-hidden", "true");
+        ic.innerHTML = ICONS[n.icon];
+        e.append(ic);
+      }
+      var title = mk("strong", "flow-title"); title.textContent = n.label; e.append(title);
+      if (n.sub) { var sub = mk("span", "flow-sub"); sub.textContent = n.sub; e.append(sub); }
+      if (n.link) { var a = mk("a", "flow-link"); a.href = n.link.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = n.link.text; e.append(a); }
+      root.append(e);
+      self.nodes[n.id] = { cfg: n, el: e, box: null };
+    });
+
+    this.edges = {};
+    cfg.edges.forEach(function (ed) {
+      var id = ed.id || ed.from + ">" + ed.to;
+      var path = mk("path", "flow-edge" + (ed.style === "dashed" ? " is-dashed" : ""), true);
+      self.svg.append(path);
+      var label = null;
+      if (ed.label) { label = mk("span", "flow-edge-label"); label.textContent = ed.label; root.append(label); }
+      self.edges[id] = { cfg: ed, path: path, label: label };
+    });
+
+    this.layout(true);
+    if ("ResizeObserver" in window) new ResizeObserver(function () { self.layout(); }).observe(root);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.layout(true); });
+
+    var started = false;
+    var go = function () { if (!started) { started = true; self.play(); } };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        self.onScreen = en[0].isIntersecting;
+        if (self.onScreen) { go(); self.waiters.splice(0).forEach(function (f) { f(); }); }
+      }, { threshold: 0.35 }).observe(root);
+    } else { this.onScreen = true; go(); }
+  }
+
+  FlowChart.prototype.layout = function (force) {
+    var W = this.root.clientWidth;
+    if (!W || (!force && W === this.lastW)) return;
+    this.lastW = W;
+    var L = this.cfg.layouts.find(function (l) { return W >= (l.minWidth || 0); }) || this.cfg.layouts[this.cfg.layouts.length - 1];
+    this.L = L;
+    var cellW = W / L.cols, inset = L.inset || 0;
+    for (var id in this.nodes) {
+      var n = this.nodes[id], pos = L.positions[id];
+      n.el.hidden = !pos;
+      if (!pos) { n.box = null; continue; }
+      var w = Math.min((L.nodeWidths && L.nodeWidths[id]) || L.nodeWidth, W - 2 * inset, L.cols > 1 && !(L.nodeWidths && L.nodeWidths[id]) && pos[0] % 1 === 0 ? cellW - 20 : Infinity);
+      if (L.nodeWidths && L.nodeWidths[id]) w = Math.min(w, cellW - 12);
+      var cx = (pos[0] + 0.5) * cellW, cy = (pos[1] + 0.5) * L.rowHeight;
+      n.el.style.width = w + "px";
+      var h = n.el.offsetHeight;
+      n.el.style.left = (cx - w / 2) + "px";
+      n.el.style.top = (cy - h / 2) + "px";
+      n.box = { x: cx - w / 2, y: cy - h / 2, w: w, h: h, cx: cx, cy: cy };
+    }
+    var H = L.rows * L.rowHeight;
+    this.root.style.height = H + "px";
+    this.svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    for (var eid in this.edges) {
+      var e = this.edges[eid], a = this.nodes[e.cfg.from].box, b = this.nodes[e.cfg.to].box;
+      if (!a || !b) { e.path.setAttribute("d", ""); continue; }
+      e.path.setAttribute("d", this.route(e.cfg, a, b, L));
+      e.len = e.path.getTotalLength();
+      if (!this.revealed[eid]) { e.path.style.strokeDasharray = e.len; e.path.style.strokeDashoffset = e.len; }
+      if (e.label) {
+        var mid = e.path.getPointAtLength(e.len / 2);
+        e.label.style.left = mid.x + "px"; e.label.style.top = mid.y + "px";
+      }
+    }
+  };
+
+  FlowChart.prototype.route = function (ed, a, b, L) {
+    var r = ed.routes && ed.routes[L.name];
+    if (r) {
+      // Out of one side, around, and back into the other: for arrows that loop back.
+      var p0 = out(anchor(a, r.from), SIDES[r.from], GAP), p3 = out(anchor(b, r.to), SIDES[r.to], GAP + 2), o = r.offset || 40, pts;
+      if (r.from === "bottom" || r.from === "top") {
+        var y = r.from === "bottom" ? Math.max(a.y + a.h, b.y + b.h) + o : Math.min(a.y, b.y) - o;
+        pts = [p0, [p0[0], y], [p3[0], y], p3];
+      } else {
+        var x = r.from === "right" ? Math.max(a.x + a.w, b.x + b.w) + o : Math.min(a.x, b.x) - o;
+        pts = [p0, [x, p0[1]], [x, p3[1]], p3];
+      }
+      return rounded(pts, 16);
+    }
+    // Side by side: leave from the side. Stacked: leave from the top or bottom.
+    var sideBySide = a.x + a.w <= b.x || b.x + b.w <= a.x;
+    var s0, s3;
+    if (sideBySide) { s0 = b.cx > a.cx ? "right" : "left"; s3 = s0 === "right" ? "left" : "right"; }
+    else { s0 = b.cy > a.cy ? "bottom" : "top"; s3 = s0 === "bottom" ? "top" : "bottom"; }
+    var q0 = out(anchor(a, s0), SIDES[s0], GAP), q3 = out(anchor(b, s3), SIDES[s3], GAP + 2);
+    var k = Math.max(18, Math.hypot(q3[0] - q0[0], q3[1] - q0[1]) * 0.45);
+    return "M" + pt(q0) + " C" + pt(out(q0, SIDES[s0], k)) + " " + pt(out(q3, SIDES[s3], k)) + " " + pt(q3);
+  };
+
+  FlowChart.prototype.reveal = function (id, instant) {
+    this.revealed[id] = true;
+    if (this.nodes[id]) { this.nodes[id].el.classList.add("is-in"); return; }
+    var e = this.edges[id], self = this;
+    if (!e) return;
+    var finish = function () {
+      e.path.style.transition = ""; e.path.style.strokeDasharray = ""; e.path.style.strokeDashoffset = "";
+      e.path.classList.add("is-drawn");
+      e.path.setAttribute("marker-end", "url(#" + self.markerIds[e.cfg.style === "dashed" ? "dashed" : "solid"] + ")");
+      if (e.label) e.label.classList.add("is-in");
+    };
+    e.path.classList.add("is-in");
+    if (instant) { finish(); return; }
+    e.path.style.transition = "stroke-dashoffset " + this.t.draw + "ms cubic-bezier(.4,0,.2,1)";
+    requestAnimationFrame(function () { requestAnimationFrame(function () { e.path.style.strokeDashoffset = "0"; }); });
+    setTimeout(finish, this.t.draw);
+  };
+
+  FlowChart.prototype.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  FlowChart.prototype.visible = function () {
+    var self = this;
+    return (this.onScreen && !document.hidden) ? Promise.resolve() : new Promise(function (r) {
+      self.waiters.push(r);
+      document.addEventListener("visibilitychange", function v() { if (!document.hidden && self.onScreen) { document.removeEventListener("visibilitychange", v); r(); } });
+    });
+  };
+
+  FlowChart.prototype.play = async function () {
+    var self = this, seq = this.cfg.sequence || [];
+    if (reduce) { seq.forEach(function (s) { s.forEach(function (id) { self.reveal(id, true); }); }); return; }
+    for (var i = 0; i < seq.length; i++) {
+      seq[i].forEach(function (id) { self.reveal(id); });
+      await this.wait(this.edges[seq[i][0]] ? this.t.draw : this.t.step);
+    }
+    if (!this.cfg.pulse) return;
+    for (;;) {
+      await this.wait(this.t.pulseEvery);
+      await this.visible();
+      await this.pulse(this.cfg.pulse);
+    }
+  };
+
+  FlowChart.prototype.hit = function (id) {
+    var n = this.nodes[id]; if (!n) return;
+    n.el.classList.remove("is-hit"); void n.el.offsetWidth; n.el.classList.add("is-hit");
+  };
+
+  FlowChart.prototype.pulse = async function (route) {
+    var self = this;
+    var first = [].concat(route[0])[0];
+    if (this.edges[first]) this.hit(this.edges[first].cfg.from);
+    for (var i = 0; i < route.length; i++) {
+      var ids = [].concat(route[i]);
+      await Promise.all(ids.map(function (id) { return self.travel(id); }));
+      ids.forEach(function (id) { self.hit(self.edges[id].cfg.to); });
+    }
+  };
+
+  FlowChart.prototype.travel = function (id) {
+    var e = this.edges[id], svg = this.svg, speed = this.t.pulseSpeed;
+    if (!e || !e.len) return Promise.resolve();
+    var dot = mk("circle", "flow-dot", true);
+    dot.setAttribute("r", "5.5");
+    var start = e.path.getPointAtLength(0);
+    dot.setAttribute("cx", start.x); dot.setAttribute("cy", start.y);
+    svg.append(dot);
+    var dur = e.len / speed * 1000;
+    return new Promise(function (res) {
+      var t0 = null;
+      function step(now) {
+        if (t0 === null) t0 = now;
+        var k = Math.min(1, (now - t0) / dur), ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        var p = e.path.getPointAtLength(ease * e.path.getTotalLength());
+        dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+        if (k < 1) requestAnimationFrame(step); else { dot.remove(); res(); }
+      }
+      requestAnimationFrame(step);
+    });
+  };
+
+  document.querySelectorAll("[data-flow]").forEach(function (root) {
+    var src = document.getElementById(root.getAttribute("data-flow"));
+    if (src) new FlowChart(root, JSON.parse(src.textContent));
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var scene = document.getElementById("scene"), hero = document.getElementById("top"), show = document.getElementById("show");
+  var h = document.getElementById("hero-h");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Reveal the sections below as they scroll into view.
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    document.querySelectorAll(".sec > h2, .sec > .sub, .sec > ul, .sec > p, .sec > .actions, .sec > .video, .details, .plan, .yn-col, .step, .card, .reads, .faq, .video, #flowchart")
+      .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
+  }
+
+  if (reduce) { scene.classList.add("static"); return; }
+
+  // Split the headline into words; each drifts off in its own direction.
+  var text = h.textContent.trim().split(/\s+/);
+  h.setAttribute("aria-label", h.textContent.trim());
+  h.textContent = "";
+  var words = text.map(function (t, i) {
+    var w = document.createElement("span");
+    w.className = "w"; w.setAttribute("aria-hidden", "true"); w.textContent = t;
+    h.append(w, i < text.length - 1 ? " " : "");
+    var dir = i % 2 ? 1 : -1;
+    w.v = [dir * (10 + (i * 37) % 26), -(16 + (i * 53) % 34), dir * (5 + (i * 29) % 16)];
+    return w;
+  });
+  var rest = Array.prototype.slice.call(hero.querySelectorAll(".lede, .credit, .scroll-cue"));
+
+  // The caption under the totes bursts apart the same way when the totes leave.
+  var cap = show.querySelector(".caption"), spinner = show.firstElementChild;
+  var capText = cap.textContent.trim().split(/\s+/);
+  cap.setAttribute("aria-label", cap.textContent.trim());
+  cap.textContent = "";
+  var capWords = capText.map(function (t, i) {
+    var w = document.createElement("span");
+    w.className = "w"; w.setAttribute("aria-hidden", "true"); w.textContent = t;
+    cap.append(w, i < capText.length - 1 ? " " : "");
+    var dir = i % 2 ? 1 : -1;
+    w.v = [dir * (8 + (i * 41) % 30), 10 + (i * 47) % 30, dir * (6 + (i * 31) % 22)];
+    return w;
+  });
+
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function ease(x) { return x * x * (3 - 2 * x); }
+  function update() {
+    var total = scene.offsetHeight - window.innerHeight;
+    var p = total > 0 ? clamp(-scene.getBoundingClientRect().top / total) : 1;
+    // Pinned for 160vh of scrolling: headline out by ~47vh, totes in by ~75vh,
+    // a short hold, then from ~90vh the totes swell and fade as the caption bursts.
+    var a = ease(clamp(p / 0.29));
+    words.forEach(function (w) {
+      w.style.transform = "translate(" + (w.v[0] * a).toFixed(2) + "vw," + (w.v[1] * a).toFixed(2) + "vh) rotate(" + (w.v[2] * a).toFixed(2) + "deg)";
+      w.style.opacity = (1 - a).toFixed(3);
+    });
+    var b = ease(clamp(p / 0.16));
+    rest.forEach(function (el) { el.style.opacity = (1 - b).toFixed(3); el.style.transform = "translateY(" + (-28 * b).toFixed(1) + "px)"; });
+    hero.style.visibility = a >= 1 ? "hidden" : "";
+    hero.style.pointerEvents = a > 0.5 ? "none" : "";
+    var c = ease(clamp((p - 0.1) / 0.37));
+    show.style.opacity = c.toFixed(3);
+    show.style.transform = "translateY(" + ((1 - c) * 14).toFixed(2) + "vh) scale(" + (0.86 + 0.14 * c).toFixed(4) + ")";
+    var e = ease(clamp((p - 0.56) / 0.4));
+    // The totes sink back and fade, so their text never gets blown up.
+    spinner.style.transform = "translateY(" + (-8 * e).toFixed(2) + "vh) scale(" + (1 - 0.35 * e).toFixed(4) + ")";
+    spinner.style.opacity = (1 - 0.9 * e).toFixed(3);
+    capWords.forEach(function (w) {
+      w.style.transform = "translate(" + (w.v[0] * e).toFixed(2) + "vw," + (w.v[1] * e).toFixed(2) + "vh) rotate(" + (w.v[2] * e).toFixed(2) + "deg)";
+      w.style.opacity = (1 - e).toFixed(3);
+    });
+    show.classList.toggle("leaving", e > 0);
+    show.style.visibility = e >= 1 ? "hidden" : "";
+    show.style.pointerEvents = c > 0.6 && e < 0.4 ? "auto" : "none";
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+
+<script>
+(function () {
+  var scene = document.getElementById("book-scene");
+  if (!scene) return;
+  var book = document.getElementById("book"), flap = document.getElementById("flap"), wrap = flap.parentNode, counter = document.getElementById("book-n");
+  var pages = Array.prototype.slice.call(book.querySelectorAll(".page")), n = pages.length;
+  pages.forEach(function (pg, i) { pg.style.zIndex = String(n - i); });
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { scene.classList.add("static"); return; }
+
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function ease(x) { return x * x * (3 - 2 * x); }
+  // Keep the part of a polygon where f(point) <= 0.
+  function cut(pts, f) {
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length], fa = f(a), fb = f(b);
+      if (fa <= 0) out.push(a);
+      if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) { var t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function poly(pts, ox, oy) {
+    return "polygon(" + pts.map(function (p) { return (p[0] - ox).toFixed(1) + "px " + (p[1] - oy).toFixed(1) + "px"; }).join(",") + ")";
+  }
+
+  function update() {
+    var total = scene.offsetHeight - window.innerHeight;
+    var q = clamp(-scene.getBoundingClientRect().top / total) * (n - 1);
+    var W = book.clientWidth, H = book.clientHeight, rect = [[0, 0], [W, 0], [W, H], [0, H]];
+    // The fold line is perpendicular to the page's diagonal: n . p = k, swept from the
+    // bottom-right corner (k = L) to the top-left (k = 0), so the corner travels along the diagonal.
+    var L = Math.hypot(W, H), nx = W / L, ny = H / L;
+    var turning = -1, tt = 0, shown = 0;
+    pages.forEach(function (pg, i) {
+      var t = i < n - 1 ? ease(clamp((q - i - 0.12) / 0.76)) : 0;
+      if (t >= 0.5) shown = i + 1;
+      if (t <= 0) { pg.style.visibility = ""; pg.style.clipPath = ""; }
+      else if (t >= 1) { pg.style.visibility = "hidden"; }
+      else {
+        var k = L * (1 - t);
+        pg.style.visibility = "";
+        pg.style.clipPath = poly(cut(rect, function (p) { return p[0] * nx + p[1] * ny - k; }), 0, 0);
+        turning = i; tt = t;
+      }
+    });
+    counter.textContent = String(Math.min(n, shown + 1));
+    if (turning < 0) { wrap.style.display = "none"; return; }
+    // The folded-over corner is the cut-off part mirrored across the fold line.
+    var k = L * (1 - tt);
+    var folded = cut(rect, function (p) { return k - (p[0] * nx + p[1] * ny); });
+    var mirrored = folded.map(function (p) { var d = 2 * (p[0] * nx + p[1] * ny - k); return [p[0] - d * nx, p[1] - d * ny]; });
+    wrap.style.display = "";
+    wrap.style.opacity = (1 - ease(clamp((tt - 0.8) / 0.2))).toFixed(3);
+    flap.style.left = -W + "px"; flap.style.top = -H + "px"; flap.style.width = 3 * W + "px"; flap.style.height = 3 * H + "px";
+    flap.style.clipPath = poly(mirrored, -W, -H);
+    // Shade the back of the page: light at the fold, a little darker toward the tip.
+    var angle = Math.atan2(nx, -ny) * 180 / Math.PI;
+    var s = k - (W / 2 * nx + H / 2 * ny) + 1.5 * (W * nx + H * ny);
+    flap.style.background = "linear-gradient(" + angle.toFixed(2) + "deg, var(--flap-dark) " + (s - 320).toFixed(0) + "px, var(--flap-mid) " + (s - 90).toFixed(0) + "px, var(--flap-light) " + (s - 8).toFixed(0) + "px, var(--flap-edge) " + s.toFixed(0) + "px)";
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+
+<style>
+/* ---------- Ask a question: matches the visitor's words to an answer we wrote ---------- */
+.ask { max-width: 48rem; margin: 0 0 1rem; }
+.ask label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.ask-row { display: flex; gap: .5rem; }
+.ask input { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: .8rem 1rem; }
+.ask input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; }
+.ask .cta { border: 0; cursor: pointer; font-family: inherit; }
+.sec .ask-hint { margin: .5rem 0 0; font-size: .85rem; color: var(--faint); }
+.ask-out { max-width: 48rem; }
+.ask-out:empty { display: none; }
+.ans { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.4rem 1.5rem; box-shadow: var(--shadow); margin: .5rem 0 1rem; animation: ans-in .35s ease; }
+@keyframes ans-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ans h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .5rem; }
+.sec .ans p { margin: 0; color: var(--ink); }
+.ans .ans-link { display: inline-block; margin-top: .8rem; font-weight: 600; }
+.ans-more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 2rem; font-size: .9rem; color: var(--faint); }
+.ans-more button { font: inherit; font-size: .9rem; color: var(--green); background: none; border: 1px solid var(--line); border-radius: 0; padding: .35rem .7rem; cursor: pointer; }
+.ans-more button:hover { border-color: var(--green); }
+.sec .faq-head { margin: 2rem 0 .25rem; color: var(--faint); font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .ans { animation: none; } }
+</style>
+
+<script type="application/json" id="faq-cards">
+[{"id":"what-is-tote","q":"What is Tote?","section":"What Tote is","asked":["what does Tote do","how does this work","what is this","explain Tote","what am I looking at"],"a":"Tote is the page your client gets in place of the PDF, the signature request and the invoice. It shows the selections you've specified, grouped by room with photos and prices. Your client says yes or no to each item, agrees to your terms and pays the deposit or the full amount, all from one link and usually in one sitting. Your team gets the order with the money already attached.","link":["Try an example tote","#top"]},{"id":"who-is-it-for","q":"Who is Tote for?","section":"What Tote is","asked":["is this for interior designers","does it work for contractors","remodelers","kitchen and bath","showrooms","is it right for my firm"],"a":"Tote is built for interior designers, kitchen and bath designers and home remodelers, the firms that put together product selections for a client and then wait for a yes and a deposit before they can order. It started inside a remodeling firm in the Hamptons, Remodel Showroom, and works best for teams that specify in Gather today.","link":["Who it's for","#who-h"]},{"id":"why-not-docusign-invoice","q":"Why use Tote instead of a PDF, DocuSign and an invoice?","section":"What Tote is","asked":["what's wrong with how I do it now","why switch","benefits","DocuSign","we already send invoices","mood boards","why is this better"],"a":"Today the selections, the agreement and the payment usually live in three places, so a client can read the PDF, mean to sign and forget to pay, and each step is a chance for the project to stall. In Tote the client approving the items is the purchase: they make their choices, accept your terms and pay on the same page, and your team doesn't have to match a signed document to a check that arrives a week later.","link":["What changes with Tote","#yn-h"]},{"id":"remodel-showroom","q":"Who built Tote, and is anyone using it?","section":"What Tote is","asked":["who made this","is it new","who uses it","references","Remodel Showroom","Stoney Point Software","track record"],"a":"Tote began in 2024 as a custom build for Remodel Showroom, a remodeling firm in the Hamptons, and the idea came from their owner and their sales and design team, who were tired of chasing signatures and deposits. Stoney Point Software built it, rebuilt it so other firms can use it, and runs it today. Remodel Showroom still uses Tote for its client orders. With selections approved and paid sooner, their team places purchase orders sooner and gets remodels started sooner, and their sales lead says the discounts and the option to pay half now and half later have brought in more payments."},{"id":"gather-extension","q":"Does Tote work with Gather?","section":"Building and sending a tote","asked":["Gather","GatherIt","Chrome extension","import from Gather","do I have to retype everything","FF&E software"],"a":"Yes. The Tote extension for Chrome adds a Create Tote button to your Gather project. You tick the items, click the button, and the photos, SKUs, quantities and prices come over exactly as they are in Gather, so nobody retypes a spec sheet.","link":["Get the Chrome extension","https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa"]},{"id":"no-gather","q":"What if we don't use Gather?","section":"Building and sending a tote","asked":["spreadsheet","Excel","upload","Studio Designer","Programa","Houzz","other software","we don't use Gather"],"a":"You can upload a spreadsheet instead. Tote reads the items, quantities and prices from it and builds the tote the same way. If you specify in Studio Designer, Programa, Houzz Pro or another program and want it connected directly, ask us, because we build connections like that when a firm asks for one."},{"id":"what-comes-over","q":"What shows on a tote?","section":"Building and sending a tote","asked":["photos","SKUs","what does my client see","item details","rooms","areas","what information"],"a":"Each item shows its photo, name, price and quantity, grouped under the room it belongs to, with your logo, colours and company name across the top. The client sees your firm, not ours.","link":["Try an example tote","#top"]},{"id":"lock-items","q":"Can I stop a client from removing something?","section":"Building and sending a tote","asked":["required items","must have","lock","can they remove the cabinets","mandatory","can't be declined"],"a":"Yes. Lock the items the job depends on, such as a cabinet package, and they show on the tote without Yes and No buttons, so the client can't take them out of the order."},{"id":"deposit","q":"How do deposits work?","section":"Building and sending a tote","asked":["deposit","retainer","credit a deposit","already paid a deposit","down payment"],"a":"If you've already collected a deposit, Tote can credit it on the order so the client sees it come off the total as its own line. You set a standard deposit for your firm and can change the amount on any single tote before you send it."},{"id":"partial-payment","q":"Can the client pay part now and the rest later?","section":"Building and sending a tote","asked":["partial payment","pay half","installments","split payment","balance later","50% now","pay in parts"],"a":"Yes. Choose a percentage to charge now, such as 50 percent, when you create the tote. The client pays that amount at checkout, and the rest shows as a balance that your team collects before delivery, the way you collect payments today. Part-paid totes stay on your dashboard, and your team is reminded about the balance every 14 days by default until someone marks it paid. Tote doesn't take that second payment itself yet; if you'd like your clients to pay the balance through Tote, tell us and we'll build it."},{"id":"discounts","q":"Can I offer discounts?","section":"Building and sending a tote","asked":["discount","promo","incentive","pay up front discount","multi room","deal","encourage clients to commit","coupon"],"a":"Yes. Tote comes with three you can switch on per tote: 5 percent for paying up front, 2 percent for doing more than one room, and 2 percent for deciding quickly. You can change the amounts, add your own, or add a one-off discount as a percentage or a dollar amount. Each one shows as its own line, so the client can see what they're saving.","link":["Discounts","#disc-h"]},{"id":"tax-shipping","q":"How are sales tax and delivery fees handled?","section":"Building and sending a tote","asked":["sales tax","tax rate","shipping","delivery fee","handling","warehousing","freight"],"a":"You set your sales tax rate and a shipping, handling and warehousing fee as a percentage, and Tote adds both to the order summary as separate lines before the client pays."},{"id":"edit-after-send","q":"Can I change a tote after I've sent it?","section":"Building and sending a tote","asked":["edit","change a price","fix a mistake","add an item","revise","update after sending","revisions"],"a":"A tote is fixed once it's sent, so the client always sees exactly what they agreed to. If something changes, update the spec, send a new tote and void the old one, which stops its link working."},{"id":"void","q":"What if I send the wrong one?","section":"Building and sending a tote","asked":["void","cancel a tote","sent by mistake","wrong client","delete a tote","take it back"],"a":"Void it from the dashboard and the link stops working straight away. A tote that's already been part-paid can't be voided until the balance is settled, so nothing paid gets lost."},{"id":"client-account","q":"Does my client need an account or an app?","section":"Your client's side","asked":["login","sign up","download","password","app","does the client need to register"],"a":"No. They open the link on any phone, tablet or computer and go straight to the selections. There's nothing to download and no password to remember."},{"id":"mobile","q":"Does it work on a phone?","section":"Your client's side","asked":["mobile","iPhone","Android","tablet","iPad","small screen"],"a":"Yes. Most clients open the link on their phone, so the tote is built for a phone first, and it works the same on a tablet or a computer.","link":["Try an example tote","#top"]},{"id":"say-no","q":"What happens when the client says no to an item?","section":"Your client's side","asked":["decline","reject","client doesn't want something","removed items","follow up","what they didn't buy"],"a":"The item simply drops out of the order and the total updates. When the client pays, your team's alert lists what sold and what they said no to, so you know exactly what to follow up on."},{"id":"decline-all","q":"What if the client doesn't want anything?","section":"Your client's side","asked":["client said no to everything","rejected all","walked away","abandoned","nothing selected"],"a":"If the client says no to every item, the page tells them their designer will follow up, and your team gets an alert straight away so the conversation can happen while it's fresh."},{"id":"link-expiry","q":"How long does a link last?","section":"Your client's side","asked":["expire","expiry","how long is it valid","link stopped working","old link","deadline"],"a":"Seven days. That keeps prices and availability current. If the client needs longer, send a new tote and they'll have another seven days."},{"id":"private-link","q":"Can someone else open my client's link?","section":"Your client's side","asked":["secure","private","forwarded link","phone verification","who can see it","protect the link"],"a":"Each link is long and unguessable, and it expires after seven days. For extra protection, add the client's phone number to the project and turn on the phone check, and they'll confirm the number before they can see the tote."},{"id":"terms","q":"Can I include my own terms?","section":"Your client's side","asked":["terms of service","contract","terms and conditions","agreement","return policy","cancellation policy"],"a":"Yes. Your terms appear at checkout, and the client has to open them and click I Agree before they can pay. The terms they agreed to print on their receipt.","link":["Try an example tote","#top"]},{"id":"e-signature","q":"Is there an e-signature?","section":"Your client's side","asked":["sign","signature","DocuSign","signed contract","initials"],"a":"There's no separate document to sign. The client must agree to your terms before they can pay, and the terms print on their receipt, so the agreement and the payment are one step instead of two things to chase."},{"id":"branding","q":"Will my clients see Tote's name?","section":"Your client's side","asked":["white label","my logo","my branding","my colours","does it say Tote","custom domain"],"a":"Your clients see your firm: your logo, colours and company name on the tote, and receipts sent from your own email address. We set this up with you so it looks like part of your business."},{"id":"receipt","q":"Does the client get a receipt?","section":"Your client's side","asked":["receipt","invoice","confirmation","proof of payment","PDF receipt","email confirmation"],"a":"Yes. As soon as they pay, the client gets a PDF receipt by email from your address, listing what they bought, what they paid, any balance still due and the terms they agreed to. Your team can download the same receipt from the tote's page or send it again."},{"id":"gateways","q":"Which payment processors does Tote work with?","section":"Money","asked":["payment processor","merchant account","Stripe","Square","Authorize.net","Chipd","NMI","QuickBooks Payments","gateway"],"a":"Tote works with Authorize.net and Chipd, using your own account. If you use Stripe, Square or another gateway, ask us, because we add gateways when a firm asks for one."},{"id":"fees","q":"Does Tote take a cut of each payment?","section":"Money","asked":["fees","transaction fee","percentage","processing fee","markup","hidden fees","per sale"],"a":"No. Payments run through your own gateway at the rate you already pay, and the money goes into your merchant account. Tote is a flat monthly price and doesn't add anything on top of your gateway's fee."},{"id":"payout","q":"When do I actually get the money?","section":"Money","asked":["payout","deposit to my bank","how fast","settlement","when does the money arrive","get paid in minutes"],"a":"The payment is approved the moment your client pays, so you know it's paid within minutes of them opening the link. The money then reaches your bank on your gateway's usual schedule, which Tote doesn't change."},{"id":"wallets","q":"Can clients pay with Apple Pay or Google Pay?","section":"Money","asked":["Apple Pay","Google Pay","wallet","pay with phone","cards accepted","credit card","ACH","bank transfer"],"a":"Clients pay by card. If you use Chipd, Apple Pay can be switched on as well, and Remodel Showroom's clients already pay with it. If you'd like clients to pay by bank transfer (ACH) and your gateway supports it, ask us and we'll add it."},{"id":"held-payments","q":"What if a payment is held or fails?","section":"Money","asked":["declined","fraud review","held","payment didn't go through","failed","stuck"],"a":"If the gateway holds a payment for review or it doesn't finish, the firm's owner gets an email and the tote is flagged on the dashboard with the reason. Payments held by Authorize.net are checked every 15 minutes and clear on their own once the gateway approves them."},{"id":"refunds","q":"How do refunds work?","section":"Money","asked":["refund","money back","return","cancel an order","chargeback"],"a":"Refunds are issued in your payment gateway, the same way you'd refund any other card payment. Tote doesn't issue refunds itself."},{"id":"alerts","q":"How does my team find out about a payment?","section":"Your team","asked":["notifications","alerts","Slack","text message","email","how do I know","notify my team"],"a":"The moment a client pays, your team gets a Slack message or an email that lists what sold and what the client said no to. You choose who hears about what, so the salesperson can get their own clients' payments and the owner can get everything. Text message alerts are planned for later."},{"id":"reminders","q":"What if a client doesn't pay?","section":"Your team","asked":["reminder","unpaid","ignored","follow up","nudge","chase","stale","no response"],"a":"If a tote sits unpaid for five days, the salesperson gets a reminder so they can follow up while the client still remembers the selections. You can change the number of days for your firm."},{"id":"dashboard","q":"How do I see where every tote stands?","section":"Your team","asked":["dashboard","status","overview","pipeline","which are paid","tracking","report"],"a":"Every tote shows on one dashboard with its status (waiting, paid, part-paid, on hold or void), its salesperson and its amount, so you can see what's outstanding at a glance.","link":["How Tote works","#how"]},{"id":"team-logins","q":"Can my whole team use it?","section":"Your team","asked":["users","seats","staff","logins","permissions","roles","salespeople","how many users"],"a":"Yes, and you don't pay per person. Studio includes up to 3 logins and Firm up to 15. Each staff member gets their own login and manages their own totes, and owners see everything across the firm, manage the team and change the settings."},{"id":"export","q":"Can I get the numbers out for my bookkeeper?","section":"Your team","asked":["export","report","accounting","bookkeeper","CSV","Excel","QuickBooks","reconcile"],"a":"Yes. Export paid and unpaid totes for any date range as a spreadsheet your bookkeeper can work from. The payments themselves are in your gateway's own reports as well."},{"id":"crm","q":"Does Tote work with my CRM?","section":"Your other tools","asked":["CRM","Pipedrive","HubSpot","Salesforce","deal","sync"],"a":"If you use Pipedrive, connect it once and every paid tote adds a note and the receipt to the client's deal, so your sales history stays in one place. For other CRMs, Tote can send each payment to your own system through a webhook, and if you'd like a direct connection to the CRM you use, ask us."},{"id":"zapier","q":"Can Tote connect to Zapier, Make or our own systems?","section":"Your other tools","asked":["Zapier","Make","integrations","API","webhook","automate","connect to other apps","n8n"],"a":"Yes. Tote can send a message to a web address you choose whenever a tote is created, paid, declined or left unpaid, so Zapier, Make or your own system can pick it up and do the rest."},{"id":"quickbooks","q":"Does Tote sync with QuickBooks?","section":"Your other tools","asked":["QuickBooks","Xero","accounting software","sync invoices","bookkeeping software"],"a":"Not directly today. You can export your totes for any date range for your bookkeeper, and a webhook can pass each payment to a tool like Zapier that does connect to QuickBooks. If you'd like Tote to sync with your accounting software itself, ask us and we can build it."},{"id":"data-ownership","q":"Who owns the data?","section":"Privacy and security","asked":["my data","ownership","can I leave","lock-in","export my data","what happens if I cancel","delete my data"],"a":"You do. Payments settle in your merchant account and receipts go out from your email. If you cancel, we give you a full export of your data and then delete it from Tote."},{"id":"card-security","q":"Is my clients' card information safe?","section":"Privacy and security","asked":["PCI","card details","secure","encryption","hacking","safe to pay","credit card security"],"a":"Card details go straight from your client's browser to your payment gateway and never reach Tote, so we don't store card numbers at all. The billing address is sent with the payment and not kept either."},{"id":"client-privacy","q":"What do you keep about my clients?","section":"Privacy and security","asked":["privacy","personal data","GDPR","CCPA","client information","what do you store"],"a":"Only what the order needs: the project name, the receipt with the client's name, and a phone number if you use the phone check. If a client asks for their details to be removed, an owner can erase them in one step, and the receipts are kept with the client's name taken off so your sales records still add up."},{"id":"account-security","q":"How is our account protected?","section":"Privacy and security","asked":["two-factor","2FA","password","login security","authenticator","account hacked"],"a":"Every person on your team has their own login, and each can turn on two-factor sign-in with an authenticator app. Repeated wrong passwords are slowed down, and every change in your account is recorded in an activity log the owner can read."},{"id":"price","q":"What does Tote cost?","section":"Pricing and getting started","asked":["price","pricing","cost","how much","monthly","subscription","fee","plans","Studio","Firm"],"a":"There are two plans. Studio is $149 a month for solo designers and small studios, with up to 3 logins and email alerts. Firm is $299 a month for larger teams, with up to 15 logins, Slack alerts, Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per transaction or adds anything to your payments.","link":["See the plans","#pricing"]},{"id":"free-month","q":"Can we try it first?","section":"Pricing and getting started","asked":["free trial","try it","test it out","free month","pilot","demo account","see if it works for us","price increase"],"a":"Yes. Your first month is free, and it starts when you send your first tote rather than when setup finishes, so the month is spent on real clients. If Tote isn't for you, you leave with nothing owed.","link":["See the plans","#pricing"]},{"id":"contract","q":"Is there a contract?","section":"Pricing and getting started","asked":["contract","commitment","cancel","annual","month to month","minimum term","setup fee","cancel anytime"],"a":"No. There's no contract and no setup fee. You pay month to month, or yearly for two months free, and we set your firm up ourselves as part of the plan. Tote is invitation only while it's early."},{"id":"setup","q":"What's involved in setting up?","section":"Pricing and getting started","asked":["onboarding","getting started","how long to set up","implementation","what do you need from me"],"a":"We set it up with you: your payment gateway, your email, your Slack or email alerts, your logo, colours and terms, and your team's logins. It usually takes a day or two, depending on how many people need logins, which gateway you use and which alerts you want. Your clients see your name on every tote, not ours."},{"id":"why-no-signup","q":"Why can't I just sign up?","section":"Pricing and getting started","asked":["sign up","self serve","create an account","try it now","request access","waitlist"],"a":"We take on a few firms at a time and set each one up ourselves. That way setup gets done right, and we stay close to how you actually work."},{"id":"support","q":"What if something goes wrong?","section":"Pricing and getting started","asked":["support","help","contact","problem","bug","who do I call","customer service"],"a":"You reach us directly at Stoney Point Software: email howard@stoneypointsoftware.com or call (213) 534-6018."},{"id":"faster-payment","q":"How much faster will I get paid?","section":"Results","asked":["speed","faster","how long until clients pay","time to deposit","results","cash flow"],"a":"It depends on how quickly your client responds, so we don't promise a number. The fastest payments come in within minutes of the link being sent, because everything the client needs to say yes and pay is on one page. Some clients still take a few reminders and a few weeks, which is why Tote reminds your salesperson when a tote sits unpaid."},{"id":"clients-adopt","q":"Will my clients actually use it?","section":"Results","asked":["older clients","elderly customers","not tech savvy","not good with computers","adoption","will they like it","clients confused","hesitant","what if my client can't figure it out"],"a":"Tote was built with the client in mind: there's no account to create and nothing to download. They open the link, go through the items and pay. Not every client will use it, and not every Remodel Showroom project is paid through Tote, so you can keep taking payment the old way when a client prefers."},{"id":"time-saved","q":"How much time will my team save?","section":"Results","asked":["time saved","admin","paperwork","efficiency","productivity","hours","busywork"],"a":"Tote replaces the mood board you send for approval, the document signing software, the receipts you send by hand and the checks you collect in person or by mail. In their place, your team creates a tote from your FF&E software and emails one link. The time you save is however long those steps take your team today."},{"id":"bigger-orders","q":"Will clients buy more?","section":"Results","asked":["order size","upsell","whole house","more rooms","average order","bigger projects"],"a":"We don't have numbers on order size yet. What Remodel Showroom's sales lead has seen is that the discounts, such as the one for doing more than one room, and the option to pay half now and half later bring in more payments."}]
+</script>
+
+<script>
+/* The question box. Every answer is a card we wrote (faq-cards, built from the answer bank).
+   Nothing is generated: the visitor's question is matched to the closest card.
+   1. Keyword match (BM25 over each card's question, "asked as" phrasings and answer) works at once.
+   2. A small sentence-embedding model (all-MiniLM-L6-v2, about 23 MB, cached by the browser) loads in the
+      background when the box comes into view, and then matching is by meaning as well.
+   If the model can't load, keyword matching carries on alone. */
+(function () {
+  var form = document.getElementById("ask"), input = document.getElementById("ask-q");
+  var out = document.getElementById("ask-out"), hint = document.getElementById("ask-hint");
+  var cards = JSON.parse(document.getElementById("faq-cards").textContent);
+  if (!form || !cards.length) return;
+  var CONTACT = "howard@stoneypointsoftware.com";
+
+  /* ---------- Keyword matching ---------- */
+  var STOP = "a an the and or but if of to in on for with at by from is are was were be been do does did can could would should will i we you my our your me us it its this that there what how when why who which as so not no yes have has get just about any".split(" ");
+  var stop = {}; STOP.forEach(function (w) { stop[w] = 1; });
+  function stem(w) {
+    if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /ed$/.test(w)) return w.slice(0, -2);
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function terms(s) {
+    return (s.toLowerCase().replace(/[’']/g, "").match(/[a-z0-9.$%]+/g) || [])
+      .map(function (w) { return w.replace(/^[.]+|[.]+$/g, ""); })
+      .filter(function (w) { return w && !stop[w]; }).map(stem)
+      .filter(function (w) { return !stop[w]; });
+  }
+  var docs = cards.map(function (c) {
+    var tf = {}, len = 0;
+    function add(text, weight) { terms(text).forEach(function (t) { tf[t] = (tf[t] || 0) + weight; len += weight; }); }
+    add(c.q, 3); c.asked.forEach(function (a) { add(a, 3); }); add(c.a, 1);
+    return { tf: tf, len: len };
+  });
+  var avg = docs.reduce(function (s, d) { return s + d.len; }, 0) / docs.length, df = {};
+  docs.forEach(function (d) { Object.keys(d.tf).forEach(function (t) { df[t] = (df[t] || 0) + 1; }); });
+  function bm25(qTerms) {
+    return docs.map(function (d) {
+      var s = 0;
+      qTerms.forEach(function (t) {
+        var f = d.tf[t]; if (!f) return;
+        var idf = Math.log(1 + (docs.length - df[t] + 0.5) / (df[t] + 0.5));
+        s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / avg));
+      });
+      return s;
+    });
+  }
+
+  /* ---------- Matching by meaning (loads in the background) ---------- */
+  var embed = null, vecs = null, owner = null, loading = false;
+  var queue = Promise.resolve();
+  function loadModel() {
+    if (loading) return; loading = true;
+    import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1").then(function (tf) {
+      tf.env.allowLocalModels = false;
+      return tf.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
+    }).then(function (pipe) {
+      var texts = [], own = [];
+      cards.forEach(function (c, i) {
+        [c.q].concat(c.asked, [c.a.split(/(?<=[.?!])\s/)[0]]).forEach(function (t) { texts.push(t); own.push(i); });
+      });
+      // Small batches with a pause between, so the page never freezes while the cards are read.
+      var list = [], at = 0;
+      function next() {
+        if (at >= texts.length) {
+          embed = pipe; vecs = list; owner = own;
+          if (input.value.trim().length > 2) run(false);
+          return;
+        }
+        var batch = texts.slice(at, at + 24); at += batch.length;
+        return pipe(batch, { pooling: "mean", normalize: true }).then(function (res) {
+          var dim = res.dims[1];
+          for (var k = 0; k < batch.length; k++) list.push(res.data.slice(k * dim, (k + 1) * dim));
+          return new Promise(function (r) { setTimeout(r, 30); }).then(next);
+        });
+      }
+      return next();
+    }).catch(function (e) { console.info("[ask] meaning search unavailable, using keywords only", e); });
+  }
+  function cosine(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+
+  /* ---------- Rank, then show ---------- */
+  function rank(q) {
+    var lex = bm25(terms(q)), top = Math.max.apply(null, lex) || 1;
+    var lexN = lex.map(function (s) { return s / Math.max(top, 4); });
+    if (!embed) return Promise.resolve(lexN.map(function (s, i) { return { i: i, s: s, sure: lex[i] >= 3 }; }));
+    // The model can't run two questions at once, so they queue.
+    var job = queue.then(function () { return embed(q, { pooling: "mean", normalize: true }); });
+    queue = job.catch(function () {});
+    return job.then(function (r) {
+      var qv = r.data, best = cards.map(function () { return 0; });
+      vecs.forEach(function (v, k) { var c = cosine(qv, v); if (c > best[owner[k]]) best[owner[k]] = c; });
+      return best.map(function (c, i) { return { i: i, s: 0.75 * c + 0.25 * lexN[i], cos: c, lex: lex[i], sure: c >= 0.72 || (c >= 0.45 && lex[i] >= 1.5) }; });
+    });
+  }
+
+  var seq = 0;
+  function run(scroll) {
+    var q = input.value.trim(), my = ++seq;
+    if (q.length < 3) { out.innerHTML = ""; return; }
+    rank(q).then(function (scored) {
+      if (my !== seq) return;
+      scored.sort(function (a, b) { return b.s - a.s; });
+      render(q, scored);
+      if (scroll) out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function show(i) {
+    var c = cards[i], box = el("article", "ans");
+    box.append(el("h3", null, c.q), el("p", null, c.a));
+    if (c.link) {
+      var a = el("a", "ans-link", c.link[0] + " →"); a.href = c.link[1];
+      if (/^http/.test(c.link[1])) { a.target = "_blank"; a.rel = "noopener"; }
+      box.append(a);
+    }
+    return box;
+  }
+  function render(q, scored) {
+    out.innerHTML = "";
+    var first = scored[0];
+    if (!first || !first.sure) {
+      var none = el("article", "ans");
+      none.append(el("h3", null, "We haven't written an answer to that yet."));
+      var p = el("p"); p.append("Ask us directly and we'll reply ourselves: ");
+      var m = el("a", null, CONTACT);
+      m.href = "mailto:" + CONTACT + "?subject=" + encodeURIComponent("Question about Tote") + "&body=" + encodeURIComponent(q);
+      p.append(m, "."); none.append(p);
+      out.append(none);
+    } else {
+      out.append(show(first.i));
+    }
+    var more = scored.slice(first && first.sure ? 1 : 0, (first && first.sure ? 1 : 0) + 3)
+      .filter(function (r) { return r.s > (first ? first.s * 0.55 : 0) && r.s > 0.2; });
+    if (more.length) {
+      var row = el("div", "ans-more"); row.append(el("span", null, first && first.sure ? "Related:" : "Did you mean:"));
+      more.forEach(function (r) {
+        var b = el("button", null, cards[r.i].q); b.type = "button";
+        b.addEventListener("click", function () { out.innerHTML = ""; out.append(show(r.i)); });
+        row.append(b);
+      });
+      out.append(row);
+    }
+  }
+
+  var timer;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(false); }, 250); });
+  input.addEventListener("focus", loadModel);
+  form.addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(timer); run(true); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); loadModel(); } }, { rootMargin: "600px 0px" });
+    io.observe(form);
+  }
+})();
+</script>
 </body>
 </html>
