@@ -250,7 +250,17 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .dt tr:first-child th, .dt tr:first-child td { border-top: 0; }
 .dt th { width: 13rem; font-weight: 600; color: var(--ink); }
 .dt td { color: var(--muted); }
-#flowchart + .video { margin-top: 2rem; }
+.link-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.link-row .video { flex: 1 1 20rem; max-width: 30rem; }
+/* The walkthrough plays over the page in YouTube's own player. */
+.vid-dialog { width: min(1040px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; overflow: visible; }
+.vid-dialog::backdrop { background: rgba(10, 8, 6, .78); }
+.vid-frame { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vid-close { position: absolute; right: 0; top: -2.6rem; background: none; border: 0; color: #fff; font: 600 .95rem var(--font-body); cursor: pointer; padding: .4rem 0; }
+.vid-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* Google's badge, unmodified; on white so it stays legible in dark mode. */
+.cws-badge { flex: none; width: 170px; height: auto; background: #fff; border-radius: 6px; }
 @media (max-width: 640px) { .dt th, .dt td { display: block; width: auto; } .dt td { border-top: 0; padding-top: 0; } }
 
 /* Flow chart: drawn from the JSON in #flow-config by the script at the end */
@@ -499,10 +509,16 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   <h2 id="flow-h">From your spec to a paid order.</h2>
   <p class="sub">Your FF&amp;E spec comes over from Gather with the Tote Chrome extension, so nobody retypes it. Your client gets one link, and once they pay, the sale is noted in your CRM and your team hears about it. If something changes, you revise the spec and send a new tote.</p>
   <div id="flowchart" data-flow="flow-config"></div>
-  <a class="video" href="https://www.youtube.com/watch?v=YEuInqG4YJk" target="_blank" rel="noopener">
-    <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
-    <span><b>Watch the walkthrough</b><span>A short video of a tote from start to paid, on YouTube.</span></span>
-  </a>
+  <div class="link-row">
+    <a class="video" id="walkthrough" href="https://www.youtube.com/watch?v=YEuInqG4YJk" target="_blank" rel="noopener" data-video="YEuInqG4YJk">
+      <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+      <span><b>Watch the walkthrough</b><span>A short video of a tote from start to paid.</span></span>
+    </a>
+    <a class="video" href="https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" target="_blank" rel="noopener">
+      <img class="cws-badge" src="../images/tote/chrome-web-store-badge.png" width="170" height="48" alt="Available in the Chrome Web Store">
+      <span><b>The Tote extension for Chrome</b><span>Adds a Create Tote button to your Gather project. Free to install.</span></span>
+    </a>
+  </div>
 </section>
 
 <section class="sec book-sec" id="how" aria-labelledby="how-h">
@@ -1304,7 +1320,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    document.querySelectorAll(".sec > h2, .sec > .sub, .sec > ul, .sec > p, .sec > .actions, .sec > .video, .details, .plan, .yn-col, .step, .card, .reads, .faq, .video, #flowchart")
+    document.querySelectorAll(".sec > h2, .sec > .sub, .sec > ul, .sec > p, .sec > .actions, .sec > .video, .link-row, .details, .plan, .yn-col, .step, .card, .reads, .faq, .video, #flowchart")
       .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
   }
 
@@ -1623,6 +1639,36 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); loadModel(); } }, { rootMargin: "600px 0px" });
     io.observe(form);
   }
+})();
+</script>
+
+<dialog class="vid-dialog" id="vid-dialog" aria-label="Tote walkthrough video">
+  <button class="vid-close" type="button" id="vid-close">Close &times;</button>
+  <div class="vid-frame" id="vid-frame"></div>
+</dialog>
+<script>
+/* Plays the walkthrough over the page. The YouTube player loads only when someone clicks, from
+   youtube-nocookie.com, and is removed on close so the video stops. Without <dialog> support
+   (or with a modifier key held) the link just opens YouTube as before. */
+(function () {
+  var link = document.getElementById("walkthrough"), dlg = document.getElementById("vid-dialog");
+  var frame = document.getElementById("vid-frame");
+  if (!link || !dlg || typeof dlg.showModal !== "function") return;
+  link.addEventListener("click", function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + link.dataset.video + "?autoplay=1&rel=0&modestbranding=1";
+    f.title = "Tote walkthrough";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    frame.replaceChildren(f);
+    dlg.showModal();
+  });
+  function close() { dlg.close(); }
+  document.getElementById("vid-close").addEventListener("click", close);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+  dlg.addEventListener("close", function () { frame.replaceChildren(); link.focus(); });
 })();
 </script>
 </body>
