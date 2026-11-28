@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <meta name="description" content="Tote sends your client one link to approve products, accept your terms and pay. Built for interior designers and remodelers. Payments go through your own gateway." />
   <title>Tote: Get Selections Approved and Paid in One Link</title>
   <link rel="icon" href="../images/favicon.png" type="image/png" />
@@ -16,6 +17,7 @@
 <style>
 /* Layout: headline and copy across the top, then a full-width spiral of eight firms' totes; click one to try it as the client. */
 :root {
+  color-scheme: light;
   --bg: #faf8f4;
   --surface: #ffffff;
   --ink: #1a1714;
@@ -30,20 +32,6 @@
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   /* The tote itself is drawn in the app's own light colours in both themes, like a screenshot. */
   --app-bg: #f3f4f6; --app-card: #ffffff; --app-ink: #111827; --app-muted: #6b7280; --app-line: #e5e7eb; --app-no: #8b1a2c;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14120f; --surface: #1e1b17; --ink: #f1ede6; --muted: #c2bbb0; --faint: #938b80; --line: #322d27;
-    --green: #c3aee6; --on-green: #14120f; --scrim: rgba(0, 0, 0, .7);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px rgba(0, 0, 0, .45);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #14120f; --surface: #1e1b17; --ink: #f1ede6; --muted: #c2bbb0; --faint: #938b80; --line: #322d27;
-  --green: #c3aee6; --on-green: #14120f; --scrim: rgba(0, 0, 0, .7);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px rgba(0, 0, 0, .45);
-  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -208,8 +196,6 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 [hidden] { display: none !important; }
 /* ---------- Page sections below the spiral (the Tote page, folded in) ---------- */
 :root { --rust: #b4532a; --no: #8b1a2c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rust: #e38b66; --no: #e88a99; } }
-:root[data-theme="dark"] { --rust: #e38b66; --no: #e88a99; }
 
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 14px; }
 .brand { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; color: var(--ink); text-decoration: none; }
@@ -218,7 +204,9 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 .topnav { display: flex; align-items: center; gap: 1.25rem; font-size: .92rem; }
 .topnav a { color: var(--muted); text-decoration: none; }
 .topnav a:hover { color: var(--ink); }
-.topnav a.cta { color: var(--on-green); padding: .55rem 1rem; font-size: .88rem; }
+.topnav a.cta { color: var(--on-green); padding: .55rem 1rem; font-size: .88rem; white-space: nowrap; }
+.brand span { white-space: nowrap; }
+@media (max-width: 560px) { .brand span { display: none; } }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
 
 section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
@@ -382,7 +370,9 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .hero .lede { max-width: 40rem; text-align: center; font-size: 1.1rem; }
 .hero .credit { margin: 0; color: var(--faint); font-size: .95rem; }
 .hero .credit a { color: var(--green); text-underline-offset: .2em; }
-.scroll-cue { position: absolute; left: 0; right: 0; bottom: 96px; margin: 0; text-align: center; color: var(--faint); font-size: .85rem; }
+/* In the hero's own flow, so it always sits below the credit line instead of over it on short phone screens. */
+.scroll-cue { margin: .5rem 0 0; text-align: center; color: var(--faint); font-size: .85rem; }
+@media (max-width: 560px) { .hero { gap: 1.1rem; } .hero .lede { font-size: 1rem; } .hero .credit { font-size: .88rem; } }
 .scroll-cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
 .scroll-cue span::after { content: "\2193"; display: block; margin-top: .2rem; }
 @keyframes cue { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(6px); opacity: 1; } }
