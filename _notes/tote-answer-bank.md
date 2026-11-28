@@ -44,7 +44,7 @@ Link: What changes with Tote
 
 ### remodel-showroom: Who built Tote, and is anyone using it?
 Asked as: who made this · is it new · who uses it · references · Remodel Showroom · Stoney Point Software · track record
-Answer: Tote began in 2024 as a custom build for Remodel Showroom, a remodeling firm in the Hamptons, and
+Answer: Tote was released in 2025 as a custom build for Remodel Showroom, a remodeling firm in the Hamptons, and
 the idea came from their owner and their sales and design team, who were tired of chasing signatures and
 deposits. Stoney Point Software built it, rebuilt it so other firms can use it, and runs it today.
 Remodel Showroom still uses Tote for its client orders. With selections approved and paid sooner, their
