@@ -160,6 +160,9 @@ img.t-logo { display: block; width: 84px; height: auto; margin: -2px 0 0 -4px; }
 .os-items { display: grid; gap: 10px; padding-block: 6px 12px; border-bottom: 1px solid var(--app-line); }
 .os-it { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
 .os-it p { margin: 0; }
+.os-it { align-items: center; }
+.os-desc { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.os-thumb { flex: none; width: 52px; height: 52px; border-radius: 4px; border: 1px solid var(--app-line); }
 .os-it .q { color: var(--app-muted); font-size: 12.5px; }
 .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: #374151; font-variant-numeric: tabular-nums; }
 .row.total { font-size: 17px; font-weight: 700; color: var(--app-ink); padding-top: 8px; border-top: 1px solid var(--app-line); }
@@ -1068,8 +1071,11 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     os.append(h);
     var list = el("div", "os-items");
     chosen.forEach(function (it) {
-      var r = el("div", "os-it"), l = el("div");
-      l.append(el("p", null, it.name), el("p", "q", "Qty: " + it.qty));
+      var r = el("div", "os-it"), l = el("div", "os-desc"), d = el("div");
+      d.append(el("p", null, it.name), el("p", "q", "Qty: " + it.qty));
+      // A small picture to the left of each item, as in the app's order summary.
+      var thumb = swatch("div", it); thumb.classList.add("os-thumb");
+      l.append(thumb, d);
       r.append(l, el("span", null, usd.format(it.price)));
       list.append(r);
     });
