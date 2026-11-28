@@ -1465,6 +1465,11 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .ask input { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: .8rem 1rem; }
 .ask input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; }
 .ask .cta { border: 0; cursor: pointer; font-family: inherit; }
+.ans-wait { display: flex; align-items: center; gap: .85rem; }
+.sec .ans-wait p { color: var(--muted); }
+.ans-spin { flex: none; width: 1.1rem; height: 1.1rem; border: 2px solid color-mix(in srgb, var(--green) 20%, transparent); border-top-color: var(--green); border-radius: 50%; animation: ask-spin .7s linear infinite; }
+@keyframes ask-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ans-spin { animation-duration: 2s; } }
 .sec .ask-hint { margin: .5rem 0 0; font-size: .85rem; color: var(--faint); }
 .ask-out { max-width: 48rem; }
 .ask-out:empty { display: none; }
@@ -1535,11 +1540,12 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   }
 
   /* ---------- Matching by meaning (loads in the background) ---------- */
-  var embed = null, vecs = null, owner = null, loading = false;
+  // Downloads only once someone clicks, taps or types in the box (about 23 MB the first time).
+  var embed = null, vecs = null, owner = null, modelReady = null, lastWasNone = false;
   var queue = Promise.resolve();
   function loadModel() {
-    if (loading) return; loading = true;
-    import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1").then(function (tf) {
+    if (modelReady) return modelReady;
+    modelReady = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1").then(function (tf) {
       tf.env.allowLocalModels = false;
       return tf.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
     }).then(function (pipe) {
@@ -1552,8 +1558,9 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
       function next() {
         if (at >= texts.length) {
           embed = pipe; vecs = list; owner = own;
-          if (input.value.trim().length > 2) run(false);
-          return;
+          // Don't swap an answer someone is reading; only retry one we couldn't answer by keywords.
+          if (input.value.trim().length > 2 && (lastWasNone || !out.firstChild)) run(false);
+          return true;
         }
         var batch = texts.slice(at, at + 24); at += batch.length;
         return pipe(batch, { pooling: "mean", normalize: true }).then(function (res) {
@@ -1563,7 +1570,8 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
         });
       }
       return next();
-    }).catch(function (e) { console.info("[ask] meaning search unavailable, using keywords only", e); });
+    }).catch(function (e) { console.info("[ask] meaning search unavailable, using keywords only", e); return false; });
+    return modelReady;
   }
   function cosine(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
 
@@ -1607,6 +1615,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   function render(q, scored) {
     out.innerHTML = "";
     var first = scored[0];
+    lastWasNone = !first || !first.sure;
     if (!first || !first.sure) {
       var none = el("article", "ans");
       none.append(el("h3", null, "We haven't written an answer to that yet."));
@@ -1633,12 +1642,24 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 
   var timer;
   input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(false); }, 250); });
-  input.addEventListener("focus", loadModel);
-  form.addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(timer); run(true); });
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); loadModel(); } }, { rootMargin: "600px 0px" });
-    io.observe(form);
-  }
+  ["focus", "pointerdown", "input"].forEach(function (ev) { input.addEventListener(ev, loadModel); });
+
+  // Pressing Ask while the model is still loading: say so in the answer box and wait up to
+  // 3 seconds for it, then answer either way (by keywords if it isn't ready).
+  var waiting = false;
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); clearTimeout(timer);
+    if (embed || waiting) { if (!waiting) run(true); return; }
+    waiting = true;
+    var wait = el("article", "ans ans-wait");
+    wait.append(el("span", "ans-spin"), el("p", null, "Finding the best answer\u2026"));
+    out.innerHTML = ""; out.append(wait); out.setAttribute("aria-busy", "true");
+    Promise.race([loadModel(), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () {
+      waiting = false;
+      out.removeAttribute("aria-busy");
+      run(true);
+    });
+  });
 })();
 </script>
 
