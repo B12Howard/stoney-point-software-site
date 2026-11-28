@@ -95,7 +95,10 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .75rem .6rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .bar b { color: var(--ink); font-weight: 600; }
 .x { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 0; padding: .4rem .75rem; font: 500 .85rem var(--font-body); cursor: pointer; }
-.m { overflow: auto; background: var(--app-bg); color: var(--app-ink); font-family: var(--font-body); }
+/* While a tote is open the page behind it can't scroll, so the spiral stays where it was. */
+html.modal-open, html.modal-open body { overflow: hidden; }
+.overlay { overscroll-behavior: contain; }
+.m { overscroll-behavior: contain; overflow: auto; background: var(--app-bg); color: var(--app-ink); font-family: var(--font-body); }
 .m-head { background: var(--brand); color: #fff; padding: 18px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
 .m-logo { font-weight: 600; font-size: 17px; line-height: 1.2; }
 img.m-logo { display: block; width: 180px; max-width: 100%; height: auto; }
@@ -137,6 +140,7 @@ img.t-logo { display: block; width: 84px; height: auto; margin: -2px 0 0 -4px; }
 .m-item .q { color: var(--app-muted); font-size: 13px; }
 .inc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 10px 12px; }
 .inc span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--app-muted); }
+.yn-pair { display: flex; align-items: center; gap: 8px; }
 .yb { font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: 5px 12px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff; color: #000; cursor: pointer; }
 .yb.on-yes { background: var(--brand); border-color: var(--brand); color: #fff; }
 .yb.on-no { background: var(--app-no); border-color: var(--app-no); color: #fff; }
@@ -897,8 +901,8 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   var cards = [], perTurn = 8, radius = 0, drop = 0;
   var spin = 0, velocity = 0, AUTO = reduce ? 0 : 0.0045, last = null, running = false, visible = true, paused = false;
   var dragging = false, dragX = 0, dragT = 0, downX = 0, moved = false;
-  // After a drag the spiral settles on the nearest card and holds still for a moment, instead of flinging.
-  var snapTo = null, holdUntil = 0, cardW = 1;
+  // After a drag the spiral stays where it was let go and holds still for a moment, instead of flinging.
+  var holdUntil = 0, cardW = 1;
 
   var rounds = Math.max(1, Math.ceil(16 / FIRMS.length));
   for (var r = 0; r < rounds; r++) FIRMS.forEach(function (f) {
@@ -928,24 +932,21 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     if (last === null) last = t;
     var dt = Math.min(t - last, 50); last = t;
     if (!dragging) {
-      if (snapTo !== null) {
-        spin += (snapTo - spin) * Math.min(1, dt / 160);
-        if (Math.abs(snapTo - spin) < 0.05) { spin = snapTo; snapTo = null; }
-      } else if (t < holdUntil) {
+      if (t < holdUntil) {
         velocity = 0;
       } else {
         velocity += (AUTO - velocity) * Math.min(1, dt / 2500); spin += velocity * dt;
       }
     }
     draw();
-    if (visible && !paused && !document.hidden && (AUTO !== 0 || Math.abs(velocity) > 0.0005 || dragging || snapTo !== null)) requestAnimationFrame(tick);
+    if (visible && !paused && !document.hidden && (AUTO !== 0 || Math.abs(velocity) > 0.0005 || dragging)) requestAnimationFrame(tick);
     else { running = false; last = null; }
   }
   function start() { if (!running && !paused) { running = true; requestAnimationFrame(tick); } }
 
   stage.addEventListener("pointerdown", function (e) {
     if (e.button > 0) return;
-    dragging = true; moved = false; dragX = downX = e.clientX; dragT = e.timeStamp; velocity = 0; snapTo = null;
+    dragging = true; moved = false; dragX = downX = e.clientX; dragT = e.timeStamp; velocity = 0;
     stage.classList.add("dragging"); start();
   });
   window.addEventListener("pointermove", function (e) {
@@ -958,8 +959,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   var release = function () {
     if (!dragging) return;
     dragging = false; stage.classList.remove("dragging");
-    var step = 360 / perTurn;
-    snapTo = Math.round(spin / step) * step; velocity = 0; holdUntil = performance.now() + 5000;
+    velocity = 0; holdUntil = performance.now() + 5000;
     start();
   };
   window.addEventListener("pointerup", release);
@@ -1009,7 +1009,9 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
           yes.addEventListener("click", function () { sel[it.id] = true; paint(); });
           no.addEventListener("click", function () { sel[it.id] = false; paint(); });
           paint();
-          inc.append(el("span", null, "Include in Order:"), yes, no);
+          // Yes and No sit together, as in the app, so they wrap as a pair under the label.
+          var pair = el("div", "yn-pair"); pair.append(yes, no);
+          inc.append(el("span", null, "Include in Order:"), pair);
           card.append(inc);
         }
         grid.append(card);
@@ -1154,11 +1156,12 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     overlay.style.setProperty("--brand", f.color);
     showTote();
     overlay.hidden = false;
+    document.documentElement.classList.add("modal-open");
     paused = true;
     document.getElementById("close").focus();
   }
   function closeDemo() {
-    overlay.hidden = true; paused = false; start();
+    overlay.hidden = true; document.documentElement.classList.remove("modal-open"); paused = false; start();
     if (opener && opener.focus) opener.focus();
   }
   document.getElementById("close").addEventListener("click", closeDemo);
