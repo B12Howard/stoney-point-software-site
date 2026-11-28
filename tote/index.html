@@ -15,7 +15,7 @@
 </head>
 <body>
 <style>
-/* Layout: headline and copy across the top, then a full-width spiral of eight firms' totes; click one to try it as the client. */
+/* Layout: headline and copy across the top, then a full-width spiral of example totes built from real product selections; click one to try it as the client. */
 :root {
   color-scheme: light;
   --bg: #faf8f4;
@@ -98,6 +98,26 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 .m { overflow: auto; background: var(--app-bg); color: var(--app-ink); font-family: var(--font-body); }
 .m-head { background: var(--brand); color: #fff; padding: 18px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: center; }
 .m-logo { font-weight: 600; font-size: 17px; line-height: 1.2; }
+img.m-logo { display: block; width: 180px; max-width: 100%; height: auto; }
+img.t-logo { display: block; width: 84px; height: auto; margin: -2px 0 0 -4px; }
+/* Made-up firms get a simple wordmark, the way a real firm's logo sits in its tote header. */
+.lg { display: flex; align-items: center; gap: .55em; color: #fff; font-size: 16px; line-height: 1.05; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.t-head .lg { font-size: 9.5px; margin-bottom: 2px; }
+.lg .nm { display: grid; gap: .25em; }
+.lg small { font-size: .56em; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; opacity: .85; }
+.lg .mk { flex: none; display: grid; place-items: center; font-weight: 600; }
+.lg-sq .mk { width: 2.3em; height: 2.3em; border: 1.5px solid currentColor; font: 500 1em var(--font-display); letter-spacing: .04em; }
+.lg-sq .nm b { font: 500 1.15em var(--font-display); }
+.lg-serif .nm b { font: italic 400 1.5em var(--font-display); letter-spacing: -.01em; }
+.lg-circle .mk { width: 2.3em; height: 2.3em; border-radius: 50%; background: #fff; color: var(--brand); font: 600 1.05em var(--font-display); }
+.lg-circle .nm b { font-weight: 600; font-size: .95em; letter-spacing: .16em; text-transform: uppercase; }
+.lg-sp .mk { width: 2.4em; height: auto; }
+.lg-rosie .mk { width: 2em; height: auto; }
+.lg-rosie .nm b { font: italic 500 1.6em var(--font-display); letter-spacing: -.01em; }
+.lg-rosie small { letter-spacing: .4em; }
+.lg-sp .nm b { font-weight: 400; font-size: 1.05em; letter-spacing: .2em; text-transform: uppercase; }
+.lg-sp small { letter-spacing: .38em; }
+.lg-caps .nm b { font-weight: 300; font-size: 1.15em; letter-spacing: .3em; text-transform: uppercase; padding-bottom: .3em; border-bottom: 1px solid rgba(255,255,255,.6); }
 .m-mid { text-align: center; font-weight: 300; }
 .m-mid p { margin: 0; }
 .m-mid .n { text-transform: uppercase; letter-spacing: .16em; font-size: 14px; margin-bottom: 4px; }
@@ -108,6 +128,9 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 .m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 .m-item { background: var(--app-card); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.08); display: flex; flex-direction: column; }
 .m-item .sw { height: 130px; border-bottom: 1px solid var(--app-line); }
+.sw-photo { background: #fff center / contain no-repeat; }
+.m-item .sw-photo { background-origin: content-box; padding: 8px; }
+.sw-fill { background: #fff center / cover no-repeat; }
 .m-item .txt { padding: 10px; display: grid; gap: 2px; flex: 1; align-content: start; }
 .m-item h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .m-item .p { color: #374151; font-variant-numeric: tabular-nums; }
@@ -187,6 +210,8 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
   .co { grid-template-columns: minmax(0, 1fr); }
   .co .os { order: -1; }
   .m-head { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .m-head .lg { justify-content: center; text-align: left; }
+  img.m-logo { margin: 0 auto; }
   .m-secure { display: none; }
   .m-body { padding: 16px; }
 }
@@ -453,7 +478,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     </section>
     <div class="show" id="show">
       <div class="wrap"><div class="stage" id="stage"><div class="helix" id="helix"></div></div></div>
-      <p class="wrap caption">Each card is a tote from an example firm. Click one to try it the way your client would; nothing gets charged.</p>
+      <p class="wrap caption">Each card is a tote made from real product selections. Click one to try it the way your client would; nothing gets charged.</p>
     </div>
   </div>
 </div>
@@ -662,50 +687,92 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 <script>
 (function () {
   var FIRMS = [
-    { firm: "Carver Design Build", kind: "remodel", color: "#1f4e5f", project: "Henderson Kitchen", status: "paid", deposit: 2000, items: [
-      ["Kitchen", "Painted shaker cabinets", "24 boxes", 16800, "shaker", "locked"],
-      ["Kitchen", "Quartz countertop, white", "58 sq ft", 4350, "quartz", "yes"],
-      ["Kitchen", "Ceramic subway tile, 3x6", "34 sq ft", 310, "mosaic", "yes"],
-      ["Kitchen", "Pull-down faucet, stainless", "1", 329, "nickel", "yes"],
-      ["Kitchen", "Black cabinet pulls, 5\"", "32", 224, "black", "yes"],
-      ["Kitchen", "Range hood, 30\" stainless", "1", 899, "nickel", "no"] ] },
-    { firm: "Meyer Interiors", kind: "design", color: "#6b3e4f", project: "Lopez Living Room", status: "partial", partial: { pct: 50, label: "50% deposit" }, items: [
-      ["Living Room", "Sectional sofa, performance fabric", "1", 4200, "linen", "yes"],
-      ["Living Room", "Wool area rug, 9 x 12", "1", 1450, "rug", "yes"],
-      ["Living Room", "Accent chairs", "2", 1980, "boucle", "no"],
-      ["Living Room", "Oak coffee table", "1", 780, "oakvanity", "yes"],
-      ["Living Room", "Lined drapery panels", "4", 1120, "linen", "yes"] ] },
-    { firm: "Brennan Construction", kind: "remodel", color: "#4b5a2f", project: "Walsh Renovation", status: "paid", items: [
-      ["Whole House", "Luxury vinyl plank flooring", "1,400 sq ft", 6300, "floor", "locked"],
-      ["Mudroom", "Porcelain floor tile, 12x24", "40 sq ft", 480, "travertine", "yes"],
-      ["Powder Room", "Pedestal sink", "1", 265, "tub", "yes"],
-      ["Powder Room", "Vanity light, 3-light", "1", 189, "agedbrass", "yes"] ] },
-    { firm: "Kim Interior Design", kind: "design", color: "#8a4b2a", project: "Shah Primary Bedroom", status: "sent", items: [
-      ["Primary Bedroom", "Upholstered bed, king", "1", 2100, "channel", "yes"],
-      ["Primary Bedroom", "Blackout roman shades", "3", 1350, "linen", "yes"],
-      ["Primary Bedroom", "Bedside lamps", "pair", 420, "alabaster", "yes"],
-      ["Primary Bedroom", "Wool area rug, 8 x 10", "1", 1600, "rug", "yes"] ] },
+    { firm: "Remodel Showroom", logo: "remodel-tote-logo.png", kind: "remodel", color: "#19431e", project: "Carlisle House", status: "paid", discounts: [["Multi-Room", 2], ["Pay Up Front", 5]], items: [
+      ["Kitchen", "32\" workstation undermount sink, stainless", "1", 845, "fill:32-workstation-undermount-sink-stainless", "yes"],
+      ["Kitchen", "TileBar Highwater fishscale wall tile, Rice White", "1", 64.76, "fill:tilebar-highwater-fishscale-wall-tile-rice-white", "yes"],
+      ["Primary Bath", "Willow Nashville 36\" vanity, center sink", "1", 1275, "fill:willow-nashville-36-vanity-center-sink", "yes"],
+      ["Primary Bath", "Quartz vanity top, 4\" backsplash back and right", "1", 1204, "fill:quartz-vanity-top-4-backsplash-back-and-right", "yes"],
+      ["Primary Bath", "Rectangular undermount ceramic sink", "1", 99, "photo:rectangular-undermount-ceramic-sink", "yes"],
+      ["Primary Bath", "Brizo Invari widespread faucet, 1.2 GPM", "1", 860, "photo:brizo-invari-widespread-faucet-1-2-gpm", "yes"],
+      ["Primary Bath", "Rejuvenation wide metal framed mirror", "1", 495, "fill:rejuvenation-wide-metal-framed-mirror", "yes"],
+      ["Hall Bath", "Gen Rose Aurora porcelain, 12x24, Light Green", "46.5 sq ft", 441.56, "fill:gen-rose-aurora-porcelain-12x24-light-green", "yes"],
+      ["Hall Bath", "Gen Rose Savoy wall tile, 4x12, Sage", "1", 10.75, "fill:gen-rose-savoy-wall-tile-4x12-sage", "no"] ] },
+    { firm: "Carver Design Build", kind: "remodel", color: "#1f4e5f", project: "Henderson Kitchen", status: "paid", items: [
+      ["Kitchen", "Brizo Litze pull-down kitchen faucet, knurled handle", "1", 1145, "photo:brizo-litze-pull-down-kitchen-faucet-knurled-han", "yes"],
+      ["Kitchen", "Vicostone quartz countertop, BQ6710", "52 sq ft", 4160, "quartz", "locked"],
+      ["Kitchen", "TileBar Highwater fishscale wall tile, Blanco matte", "1", 64.76, "fill:tilebar-highwater-fishscale-wall-tile-blanco-mat", "yes"],
+      ["Kitchen", "Top Knobs Amwell bar pull", "1", 15.95, "photo:top-knobs-amwell-bar-pull", "yes"],
+      ["Kitchen", "Iron Abode Esme shelf bracket", "1", 338.62, "photo:iron-abode-esme-shelf-bracket", "yes"],
+      ["Bar", "Brizo Litze bar faucet, knurled handle", "1", 795, "photo:brizo-litze-bar-faucet-knurled-handle", "no"] ] },
+    { firm: "Kim Interior Design", kind: "design", color: "#8a4b2a", project: "Shah Primary Bath", status: "partial", partial: {pct: 50, label: "50% deposit"}, items: [
+      ["Vanity", "Mantra 24\" vanity sink base, Omni Beachwood", "2", 830, "photo:mantra-24-vanity-sink-base-omni-beachwood", "locked"],
+      ["Vanity", "Mantra drawer base, Omni Beachwood", "1", 616, "photo:mantra-drawer-base-omni-beachwood", "yes"],
+      ["Vanity", "Top Knobs Lily pull, brushed satin nickel", "11", 144.65, "photo:top-knobs-lily-pull-brushed-satin-nickel", "yes"],
+      ["Vanity", "Kohler Verdera medicine cabinet, 15 x 30\"", "1", 477, "photo:kohler-verdera-medicine-cabinet-15-x-30", "no"] ] },
+    { firm: "Brennan Construction", kind: "remodel", color: "#5a4632", project: "Walsh Primary Shower", status: "paid", items: [
+      ["Tile", "Happy Floors Waves porcelain, 12x24, Foam", "218.5 sq ft", 2294.25, "fill:happy-floors-waves-porcelain-12x24-foam", "yes"],
+      ["Tile", "Happy Floors Waves mosaic, 2x2, Foam", "18.4 sq ft", 700.12, "fill:happy-floors-waves-mosaic-2x2-foam", "yes"],
+      ["Tile", "Laticrete Permacolor grout", "1", 275, "photo:laticrete-permacolor-grout", "yes"],
+      ["Shower System", "Schluter Kerdi-Shower tray, 38 x 60\"", "1", 144, "photo:schluter-kerdi-shower-tray-38-x-60", "locked"] ] },
+    { firm: "Linden Design Studio", kind: "design", color: "#3d5a80", project: "Ortiz Powder Room", status: "sent", items: [
+      ["Powder Room", "Brizo Litze widespread bathroom faucet, 1.2 GPM", "1", 905, "photo:brizo-litze-widespread-bathroom-faucet-1-2-gpm", "yes"],
+      ["Powder Room", "TileBar Bond Palladium fishscale mosaic", "1", 31.5, "fill:tilebar-bond-palladium-fishscale-mosaic", "yes"],
+      ["Powder Room", "24\" round mirror, white frame", "1", 180, "photo:24-round-mirror-white-frame", "yes"],
+      ["Powder Room", "Delta robe hook, stainless", "1", 45.25, "photo:delta-robe-hook-stainless", "yes"] ] },
     { firm: "Delgado Kitchen & Bath", kind: "remodel", color: "#234a7a", project: "Murphy Primary Bath", status: "paid", items: [
-      ["Primary Bath", "Alcove tub, 60\"", "1", 780, "tub", "yes"],
-      ["Primary Bath", "Porcelain floor tile", "62 sq ft", 620, "mosaic", "yes"],
-      ["Primary Bath", "Double vanity, 60\"", "1", 1890, "oakvanity", "yes"],
-      ["Primary Bath", "Shower valve and trim, brushed nickel", "1", 465, "nickel", "no"] ] },
-    { firm: "Amy Russo Interiors", kind: "design", color: "#2e5d4b", project: "Goldberg Dining Room", status: "paid", deposit: 1500, items: [
-      ["Dining Room", "Dining table, seats 6", "1", 2400, "walnut", "yes"],
-      ["Dining Room", "Upholstered dining chairs", "6", 1500, "boucle", "yes"],
-      ["Dining Room", "Chandelier", "1", 690, "agedbrass", "yes"],
-      ["Dining Room", "Wallpaper", "5 rolls", 450, "grasscloth", "yes"] ] },
-    { firm: "Tri-County Remodeling", kind: "remodel", color: "#45495a", project: "Nguyen Kitchen", status: "partial", partial: { pct: 30, label: "30% to order" }, items: [
-      ["Kitchen", "Stock cabinets, white", "22 boxes", 9800, "shaker", "locked"],
-      ["Kitchen", "Granite countertop", "52 sq ft", 3120, "quartz", "yes"],
-      ["Kitchen", "Undermount sink, stainless", "1", 410, "nickel", "yes"],
-      ["Kitchen", "Cabinet knobs", "38", 190, "black", "no"],
-      ["Laundry", "Vinyl floor tile", "36 sq ft", 160, "cement", "yes"] ] },
-    { firm: "Park Interior Design", kind: "design", color: "#7a6332", project: "Diaz Kids' Rooms", status: "paid", items: [
-      ["Kids' Rooms", "Bunk bed, twin", "1", 1150, "walnut", "yes"],
-      ["Kids' Rooms", "Roman shades", "3", 540, "stripe", "yes"],
-      ["Kids' Rooms", "Wallpaper", "4 rolls", 360, "botanical", "no"],
-      ["Playroom", "Storage bench", "1", 380, "oakvanity", "yes"] ] }
+      ["Vanity", "Kohler Purist widespread faucet, brushed nickel", "2", 1886.8, "photo:kohler-purist-widespread-faucet-brushed-nickel", "yes"],
+      ["Vanity", "Kohler Verticyl undermount sink", "2", 490.6, "photo:kohler-verticyl-undermount-sink", "yes"],
+      ["Vanity", "Evermore soft-corner vanity mirror", "1", 489, "photo:evermore-soft-corner-vanity-mirror", "yes"],
+      ["Vanity", "Kohler Purist robe hook, brushed nickel", "2", 215.4, "photo:kohler-purist-robe-hook-brushed-nickel", "no"] ] },
+    { firm: "Bayview Bath & Tile", kind: "remodel", color: "#2a6f77", project: "Reyes Accent Wall", status: "paid", items: [
+      ["Accent Wall", "Gen Rose Calypso wall tile, olive", "12", 1913.52, "fill:gen-rose-calypso-wall-tile-olive", "yes"],
+      ["Accent Wall", "Schluter Jolly trim, 8', bright white", "4", 99.96, "photo:schluter-jolly-trim-8-bright-white", "yes"],
+      ["Accent Wall", "Schluter Kerdi waterproofing membrane", "1", 246.75, "photo:schluter-kerdi-waterproofing-membrane", "locked"],
+      ["Accent Wall", "Schluter All-Set mortar", "4", 186.28, "photo:schluter-all-set-mortar", "yes"] ] },
+    { firm: "Oak Lane Builders", kind: "remodel", color: "#6d4c3d", project: "Patel Primary Bath", status: "paid", deposit: 1500, items: [
+      ["Tub", "MAAX Calinda freestanding tub, 60 x 30\"", "1", 2200, "fill:maax-calinda-freestanding-tub-60-x-30", "yes"],
+      ["Tub", "Kohler Purist floor-mount tub filler with handshower", "1", 3775.3, "photo:kohler-purist-floor-mount-tub-filler-with-handsh", "yes"],
+      ["Tub", "Kohler mounting block for floor-mount tub filler", "1", 232.35, "photo:kohler-mounting-block-for-floor-mount-tub-filler", "locked"],
+      ["Tub", "MAAX freestanding tub drain kit", "1", 200, "photo:maax-freestanding-tub-drain-kit", "yes"] ] },
+    { firm: "Hollis Home Remodeling", kind: "remodel", color: "#4a4e69", project: "Kaplan Primary Shower", status: "sent", items: [
+      ["Shower", "Kohler MasterShower thermostatic valve", "1", 727.75, "photo:kohler-mastershower-thermostatic-valve", "locked"],
+      ["Shower", "Kohler Purist thermostatic valve trim, brushed nickel", "1", 546, "photo:kohler-purist-thermostatic-valve-trim-brushed-ni", "yes"],
+      ["Shower", "Kohler Awaken 10\" rainhead, brushed nickel", "1", 321.4, "photo:kohler-awaken-10-rainhead-brushed-nickel", "yes"],
+      ["Shower", "Kohler ceiling-mount rainhead arm and flange", "1", 172.65, "photo:kohler-ceiling-mount-rainhead-arm-and-flange", "yes"] ] },
+    { firm: "Sutton Interiors", kind: "design", color: "#7b3f61", project: "Brooks Primary Shower", status: "paid", items: [
+      ["Shower", "Kohler Purist handshower kit, brushed nickel", "1", 645.15, "photo:kohler-purist-handshower-kit-brushed-nickel", "yes"],
+      ["Shower", "Kohler Purist wall-mount supply elbow", "1", 159.15, "photo:kohler-purist-wall-mount-supply-elbow", "yes"],
+      ["Shower", "Kohler Purist volume control trim, brushed nickel", "3", 788.1, "photo:kohler-purist-volume-control-trim-brushed-nickel", "yes"],
+      ["Shower", "Kohler MasterShower volume control valve", "3", 468.15, "photo:kohler-mastershower-volume-control-valve", "locked"] ] },
+    { firm: "Park Interior Design", kind: "design", color: "#7a6332", project: "Diaz Linen Closet", status: "paid", items: [
+      ["Linen Closet", "Mantra linen cabinet, adjustable shelves", "1", 1361, "photo:mantra-linen-cabinet-adjustable-shelves", "yes"],
+      ["Linen Closet", "Hardware Resources wood rollout drawer, for a hamper", "1", 281.38, "fill:hardware-resources-wood-rollout-drawer-for-a-ham", "yes"],
+      ["Linen Closet", "Mantra toe board, Omni Beachwood", "1", 37, "photo:mantra-toe-board-omni-beachwood", "yes"],
+      ["Linen Closet", "Kohler Purist 24\" towel bar, brushed nickel", "1", 260.8, "photo:kohler-purist-24-towel-bar-brushed-nickel", "no"] ] },
+    { firm: "Tri-County Remodeling", kind: "remodel", color: "#45495a", project: "Nguyen Hall Shower", status: "partial", partial: {pct: 30, label: "30% to order"}, items: [
+      ["Shower", "Montblanc Aquamarine porcelain, 12x24", "81.4 sq ft", 838.21, "fill:montblanc-aquamarine-porcelain-12x24", "yes"],
+      ["Shower", "Santorini Mythology wall tile, 4x12, white gloss", "108.7 sq ft", 1190.05, "fill:santorini-mythology-wall-tile-4x12-white-gloss", "yes"],
+      ["Shower", "Montblanc Aquamarine mosaic, 2x2", "16", 420.8, "fill:montblanc-aquamarine-mosaic-2x2", "yes"],
+      ["Shower", "Delta Monitor 14 shower with raincan and hand shower", "1", 570.8, "photo:delta-monitor-14-shower-with-raincan-and-hand-sh", "yes"] ] },
+    { firm: "North Fork Renovation", kind: "remodel", color: "#2f4858", project: "Lee Hall Bath", status: "partial", partial: {pct: 50, label: "50% deposit"}, items: [
+      ["Vanity", "Borghini Gold Emerstone vanity top, 3cm polished", "1", 1212, "fill:borghini-gold-emerstone-vanity-top-3cm-polished", "yes"],
+      ["Vanity", "Delta widespread faucet, brushed nickel", "1", 379.9, "photo:delta-widespread-faucet-brushed-nickel", "yes"],
+      ["Vanity", "Top Knobs Lawrence pull, brushed satin nickel", "2", 45.7, "photo:top-knobs-lawrence-pull-brushed-satin-nickel", "yes"],
+      ["Vanity", "Vanity light, 3-light, brushed nickel", "1", 330, "photo:vanity-light-3-light-brushed-nickel", "yes"] ] },
+    { firm: "Stoney Point Software", kind: "remodel", color: "#14532d", project: "Cohen Guest Bath", status: "paid", items: [
+      ["Guest Bath", "Kohler Persuade Curv two-piece toilet", "1", 577.95, "photo:kohler-persuade-curv-two-piece-toilet", "yes"],
+      ["Guest Bath", "Kohler Carbyne quiet-close toilet seat", "1", 116.6, "photo:kohler-carbyne-quiet-close-toilet-seat", "yes"],
+      ["Guest Bath", "Delta tissue holder, stainless", "1", 90.5, "photo:delta-tissue-holder-stainless", "yes"],
+      ["Guest Bath", "Delta towel ring, stainless", "1", 63.9, "photo:delta-towel-ring-stainless", "no"] ] },
+    { firm: "Rosie CRM", kind: "design", color: "#7a1a35", project: "Ellis Guest Bath", status: "sent", items: [
+      ["Tub", "Kohler Underscore drop-in bath, 59-3/4 x 35-3/4\"", "1", 1766.65, "photo:kohler-underscore-drop-in-bath-59-3-4-x-35-3-4", "yes"],
+      ["Tub", "Kohler slotted overflow bath drain, brushed nickel", "1", 478.8, "photo:kohler-slotted-overflow-bath-drain-brushed-nicke", "yes"],
+      ["Tub", "Kohler alcove bath, 60 x 30\", right drain", "1", 1173.65, "photo:kohler-alcove-bath-60-x-30-right-drain", "no"] ] },
+    { firm: "Amy Russo Interiors", kind: "design", color: "#5c4a72", project: "Goldberg Shower Floor", status: "paid", items: [
+      ["Shower Floor", "Schluter Kerdi-Drain", "1", 88.95, "photo:schluter-kerdi-drain", "locked"],
+      ["Shower Floor", "Schluter Kerdi-Drain grate, 4\", brushed stainless", "1", 161.62, "photo:schluter-kerdi-drain-grate-4-brushed-stainless", "yes"],
+      ["Shower Floor", "Schluter Ditra-Heat membrane", "9", 229.77, "photo:schluter-ditra-heat-membrane", "yes"],
+      ["Shower Floor", "Sanded grout, Dove Grey", "1", 39.99, "photo:sanded-grout-dove-grey", "yes"] ] }
   ].map(function (f) {
     f.items = f.items.map(function (r, i) { return { id: i, area: r[0], name: r[1], qty: r[2], price: r[3], sw: r[4], st: r[5] }; });
     return f;
@@ -715,15 +782,65 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // Wordmarks for the made-up firms: [style, main name, smaller line].
+  var MARKS = {
+    "Carver Design Build": ["sq", "Carver", "Design Build"],
+    "Kim Interior Design": ["serif", "Kim", "Interior Design"],
+    "Brennan Construction": ["caps", "Brennan", "Construction"],
+    "Linden Design Studio": ["circle", "Linden", "Design Studio"],
+    "Delgado Kitchen & Bath": ["sq", "Delgado", "Kitchen & Bath"],
+    "Bayview Bath & Tile": ["circle", "Bayview", "Bath & Tile"],
+    "Oak Lane Builders": ["caps", "Oak Lane", "Builders"],
+    "Hollis Home Remodeling": ["serif", "Hollis", "Home Remodeling"],
+    "Sutton Interiors": ["serif", "Sutton", "Interiors"],
+    "Park Interior Design": ["sq", "Park", "Interior Design"],
+    "Tri-County Remodeling": ["caps", "Tri-County", "Remodeling"],
+    "North Fork Renovation": ["circle", "North Fork", "Renovation"],
+    "Stoney Point Software": ["sp", "Stoney Point", "Software"],
+    "Rosie CRM": ["rosie", "Rosie", "CRM"],
+    "Amy Russo Interiors": ["circle", "Amy Russo", "Interiors"]
+  };
+  function wordmark(f, cls) {
+    var m = MARKS[f.firm];
+    if (!m) return el("div", cls, f.firm);
+    var box = el("div", cls + " lg lg-" + m[0]);
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", f.firm);
+    if (m[0] === "sp" || m[0] === "rosie") {
+      var mk = el("img", "mk"); mk.src = "../images/tote/examples/" + (m[0] === "sp" ? "stoneypoint-mark-light.png" : "rosie-crm-mark.png"); mk.alt = "";
+      box.append(mk);
+    } else if (m[0] === "sq" || m[0] === "circle") {
+      var initials = m[1].split(/[\s-]+/).map(function (w) { return w[0]; }).join("").slice(0, 2);
+      box.append(el("span", "mk", m[0] === "circle" ? initials[0] : initials));
+    }
+    var nm = el("span", "nm");
+    nm.append(el("b", null, m[1]), el("small", null, m[2]));
+    box.append(nm);
+    return box;
+  }
+  function logoImg(f, cls) {
+    var i = el("img", cls); i.src = "../images/tote/examples/" + f.logo; i.alt = f.firm; return i;
+  }
+  // An item's picture: a drawn swatch ("quartz"), or a product photo from a real Remodel Showroom tote,
+  // shown whole ("photo:file") or filling the square ("fill:file", for tile and room shots).
+  function swatch(tag, it) {
+    var m = /^(photo|fill):(.+)$/.exec(it.sw);
+    if (!m) return el(tag, "sw sw-" + it.sw);
+    var e = el(tag, "sw sw-" + m[1]);
+    e.style.backgroundImage = "url(../images/tote/examples/" + m[2] + ".jpg)";
+    return e;
+  }
 
   // Mirrors the order summary on the real checkout page.
   function totals(f, chosen) {
     var sub = chosen.reduce(function (s, it) { return s + it.price; }, 0);
-    var ship = Math.round(sub * SHIPPING_RATE * 100) / 100;
-    var tax = Math.round(sub * TAX_RATE * 100) / 100;
+    // Discounts come off the subtotal before shipping and tax, the same order as the app's checkout.
+    var disc = (f.discounts || []).map(function (d) { return { label: d[0], pct: d[1], amt: Math.round(sub * d[1]) / 100 }; });
+    var net = sub - disc.reduce(function (s, d) { return s + d.amt; }, 0);
+    var ship = Math.round(net * SHIPPING_RATE * 100) / 100;
+    var tax = Math.round(net * TAX_RATE * 100) / 100;
     var dep = sub > 0 ? (f.deposit || 0) : 0;
-    var total = sub + ship + tax - dep;
-    var t = { sub: sub, ship: ship, tax: tax, dep: dep, total: total };
+    var total = net + ship + tax - dep;
+    var t = { sub: sub, disc: disc, ship: ship, tax: tax, dep: dep, total: total };
     if (f.partial) { t.today = Math.round(total * f.partial.pct) / 100; t.balance = total - t.today; }
     return t;
   }
@@ -734,7 +851,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     card.style.setProperty("--brand", f.color);
     if (focusable) { card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "Try " + f.firm + "'s tote for " + f.project); }
     var head = el("div", "t-head");
-    head.append(el("span", "t-firm", f.firm), el("span", "t-proj", f.project));
+    head.append(f.logo ? logoImg(f, "t-firm t-logo") : wordmark(f, "t-mark"), el("span", "t-proj", f.project));
     var body = el("div", "t-body");
     body.append(el("div", "t-area", f.items[0].area));
     f.items.slice(0, 3).forEach(function (it) {
@@ -742,7 +859,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
       var name = el("span", "t-name");
       name.append(el("b", null, it.name), el("span", null, usd0.format(it.price)));
       var yn = el("span", "yn " + it.st, it.st === "yes" ? "YES" : it.st === "no" ? "NO" : "Included");
-      row.append(el("span", "sw sw-" + it.sw), name, yn);
+      row.append(swatch("span", it), name, yn);
       body.append(row);
     });
     if (f.items.length > 3) body.append(el("div", "t-more", "+ " + (f.items.length - 3) + " more"));
@@ -764,7 +881,8 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   var spin = 0, velocity = 0, AUTO = reduce ? 0 : 0.0045, last = null, running = false, visible = true, paused = false;
   var dragging = false, dragX = 0, dragT = 0, downX = 0, moved = false;
 
-  for (var r = 0; r < 2; r++) FIRMS.forEach(function (f) {
+  var rounds = Math.max(1, Math.ceil(16 / FIRMS.length));
+  for (var r = 0; r < rounds; r++) FIRMS.forEach(function (f) {
     var c = miniTote(f, r === 0);
     helix.appendChild(c);
     cards.push({ el: c, fog: c.querySelector(".fog") });
@@ -825,7 +943,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     mid.append(el("p", "n", f.firm), el("p", "s", subtitle));
     var sec = el("div", "m-secure");
     sec.innerHTML = "This is a secure portal.<br>If you have any problems<br>contact your designer.";
-    h.append(el("div", "m-logo", f.firm), mid, sec);
+    h.append(f.logo ? logoImg(f, "m-logo") : wordmark(f, "m-logo"), mid, sec);
     return h;
   }
 
@@ -844,7 +962,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
         var card = el("div", "m-item");
         var txt = el("div", "txt");
         txt.append(el("h3", null, it.name), el("div", "p", usd.format(it.price)), el("div", "q", "Quantity: " + it.qty));
-        card.append(el("div", "sw sw-" + it.sw), txt);
+        card.append(swatch("div", it), txt);
         if (it.st !== "locked") {
           var inc = el("div", "inc");
           var yes = el("button", "yb", "Yes"), no = el("button", "yb", "No");
@@ -920,6 +1038,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     });
     os.append(list);
     os.append(row("Subtotal:", usd.format(t.sub)));
+    t.disc.forEach(function (d) { os.append(row(d.label + " Discount (" + d.pct + "%):", "-" + usd.format(d.amt))); });
     os.append(row("Shipping/Handling and Warehousing Delivery Fee:", usd.format(t.ship)));
     os.append(row("Sales Tax (" + (TAX_RATE * 100).toFixed(2) + "%):", usd.format(t.tax)));
     if (t.dep > 0) os.append(row("Deposit Applied:", "-" + usd.format(t.dep)));
