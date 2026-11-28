@@ -377,6 +377,24 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .faq details p { margin: 0 0 1.1rem; }
 
 .closing { text-align: left; }
+.req-grid { display: grid; gap: 2rem; max-width: 44rem; }
+.req-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+.req-form label { display: grid; gap: .4rem; font-size: .9rem; font-weight: 500; color: var(--ink); }
+.req-form .wide { grid-column: 1 / -1; }
+.req-form .opt { color: var(--faint); font-weight: 400; }
+.req-form input, .req-form select, .req-form textarea { font: inherit; font-size: 1rem; font-weight: 400; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: .75rem .9rem; width: 100%; }
+/* A fixed height, so a password manager's icon inside a box can't make it taller than the others. */
+.req-form input, .req-form select { height: 3.2rem; }
+.req-form textarea { resize: vertical; }
+.req-form :is(input, select, textarea):focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; }
+.req-send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.req-send .cta { border: 0; cursor: pointer; font-family: inherit; }
+.req-send .cta[disabled] { opacity: .6; cursor: default; }
+.req-status { color: var(--muted); font-size: .95rem; }
+.req-hint { font-weight: 400; font-size: .85rem; color: var(--faint); margin-top: -.15rem; }
+.req-direct p { margin: 0 0 .5rem; }
+.req-direct a { color: var(--green); }
+@media (max-width: 760px) { .req-form { grid-template-columns: minmax(0, 1fr); } }
 .foot { padding-block: 1.75rem 2.5rem; color: var(--faint); font-size: .88rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
 .foot a { color: var(--muted); }
 .topnav a:focus-visible, .sec a:focus-visible, .faq summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
@@ -475,7 +493,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   <nav class="topnav" aria-label="Page">
     <a href="#flow">How it works</a>
     <a href="#pricing">Pricing</a>
-    <a class="cta" href="../index.html#contact">Request access</a>
+    <a class="cta" href="#request">Request access</a>
   </nav>
 </div>
 
@@ -679,7 +697,29 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   <h2 id="end-h">Built with a remodeler in the Hamptons.</h2>
   <p>Tote started in 2024 as a custom build for <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a>, and they still use it for client orders today. The idea came from their owner and their sales and design team; we built it and keep it running.</p>
   <p>We take on a few firms at a time and set each one up ourselves. If you spend too much time chasing signatures and deposits, tell us how you work now.</p>
-  <div class="actions"><a class="cta" href="../index.html#contact">Request access</a></div>
+</section>
+
+<section class="wrap sec request" id="request" aria-labelledby="request-h">
+  <h2 id="request-h">Request access.</h2>
+  <p class="sub">Tell us a little about your firm and how you send selections now. We'll reply by email, usually within a day, to set up a short call.</p>
+  <div class="req-grid">
+    <form class="req-form" id="req-form" action="https://formspree.io/f/mgvyyzro" method="POST">
+      <input type="hidden" name="_subject" value="Tote access request">
+      <input type="hidden" name="about" value="Tote">
+      <label>Your name<input type="text" name="name" autocomplete="name" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Firm name<input type="text" name="firm" autocomplete="organization" required></label>
+      <label><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel"></label>
+      <label class="wide"><span>Message <span class="opt">(optional)</span></span>
+        <span class="req-hint">It helps to know what software you use for specifications and how your clients pay you now.</span>
+        <textarea name="message" rows="5"></textarea></label>
+      <div class="wide req-send"><button class="cta" type="submit">Request access</button><span class="req-status" id="req-status" role="status" aria-live="polite"></span></div>
+    </form>
+    <div class="req-direct">
+      <p>Or reach Howard directly.</p>
+      <p><a href="mailto:howard@stoneypointsoftware.com?subject=Tote">howard@stoneypointsoftware.com</a><br><a href="tel:+2135346018">(213) 534-6018</a><br><a href="https://calendly.com/howardluong/book-an-appointment" target="_blank" rel="noopener">Book a time on the calendar</a></p>
+    </div>
+  </div>
 </section>
 
 <div class="wrap foot" role="contentinfo">
@@ -977,6 +1017,19 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     if (e && e.pointerType === "touch" && fresh) coast = Math.max(-0.3, Math.min(0.3, dragVel));
     start();
   };
+  // Direction lock for touch: the first few pixels decide. A mostly sideways swipe belongs to the
+  // spiral and the page doesn't scroll, even if the finger drifts; a mostly vertical one scrolls the page.
+  var tx = 0, ty = 0, lock = null;
+  stage.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; lock = null; }, { passive: true });
+  stage.addEventListener("touchmove", function (e) {
+    if (lock === null) {
+      var ax = Math.abs(e.touches[0].clientX - tx), ay = Math.abs(e.touches[0].clientY - ty);
+      if (ax < 6 && ay < 6) return;
+      lock = ax > ay ? "x" : "y";
+      if (lock === "y" && dragging) { dragging = false; stage.classList.remove("dragging"); }
+    }
+    if (lock === "x" && e.cancelable) e.preventDefault();
+  }, { passive: false });
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
   if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); }).observe(stage);
@@ -1160,7 +1213,11 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     other.type = "button";
     other.addEventListener("click", closeDemo);
     var req = el("a", "cta", "Request access");
-    req.href = "../index.html#contact"; req.target = "_blank"; req.rel = "noopener";
+    req.href = "#request";
+    req.addEventListener("click", function (e) {
+      e.preventDefault(); closeDemo();
+      document.getElementById("request").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     again.append(req, other);
     b.append(again);
     m.append(b);
@@ -1859,6 +1916,27 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   document.getElementById("vid-close").addEventListener("click", close);
   dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
   dlg.addEventListener("close", function () { frame.replaceChildren(); link.focus(); });
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById("req-form"), status = document.getElementById("req-status");
+  if (!form) return;
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; status.textContent = "Sending…";
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error();
+        form.reset();
+        status.textContent = "Thanks. Your request was sent, and we'll be in touch by email.";
+      })
+      .catch(function () {
+        status.textContent = "That didn't send. Please email howard@stoneypointsoftware.com instead.";
+      })
+      .then(function () { btn.disabled = false; });
+  });
 })();
 </script>
 </body>
