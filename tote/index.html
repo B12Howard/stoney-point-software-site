@@ -905,7 +905,8 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   var spin = 0, velocity = 0, AUTO = reduce ? 0 : 0.0045, last = null, running = false, visible = true, paused = false;
   var dragging = false, dragX = 0, dragT = 0, downX = 0, moved = false;
   // After a drag the spiral stays where it was let go and holds still for a moment, instead of flinging.
-  var holdUntil = 0, cardW = 1;
+  // On touch screens a flick carries on a little (about two cards at most) before stopping.
+  var holdUntil = 0, cardW = 1, dragVel = 0, coast = 0;
 
   var rounds = Math.max(1, Math.ceil(16 / FIRMS.length));
   for (var r = 0; r < rounds; r++) FIRMS.forEach(function (f) {
@@ -935,34 +936,41 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     if (last === null) last = t;
     var dt = Math.min(t - last, 50); last = t;
     if (!dragging) {
-      if (t < holdUntil) {
+      if (coast !== 0) {
+        spin += coast * dt; coast *= Math.pow(0.996, dt);
+        if (Math.abs(coast) < 0.002) coast = 0;
+        holdUntil = t + 2000;
+      } else if (t < holdUntil) {
         velocity = 0;
       } else {
         velocity += (AUTO - velocity) * Math.min(1, dt / 2500); spin += velocity * dt;
       }
     }
     draw();
-    if (visible && !paused && !document.hidden && (AUTO !== 0 || Math.abs(velocity) > 0.0005 || dragging)) requestAnimationFrame(tick);
+    if (visible && !paused && !document.hidden && (AUTO !== 0 || Math.abs(velocity) > 0.0005 || dragging || coast !== 0)) requestAnimationFrame(tick);
     else { running = false; last = null; }
   }
   function start() { if (!running && !paused) { running = true; requestAnimationFrame(tick); } }
 
   stage.addEventListener("pointerdown", function (e) {
     if (e.button > 0) return;
-    dragging = true; moved = false; dragX = downX = e.clientX; dragT = e.timeStamp; velocity = 0;
+    dragging = true; moved = false; dragX = downX = e.clientX; dragT = e.timeStamp; velocity = 0; dragVel = 0; coast = 0;
     stage.classList.add("dragging"); start();
   });
   window.addEventListener("pointermove", function (e) {
     if (!dragging) return;
     if (Math.abs(e.clientX - downX) > 6) moved = true;
     // Moving the pointer one card's width moves the spiral by one card.
-    spin += (e.clientX - dragX) * (360 / perTurn) / cardW;
+    var d = (e.clientX - dragX) * (360 / perTurn) / cardW, dt = Math.max(e.timeStamp - dragT, 1);
+    spin += d; dragVel = dragVel * 0.7 + (d / dt) * 0.3;
     dragX = e.clientX; dragT = e.timeStamp;
   });
-  var release = function () {
+  var release = function (e) {
     if (!dragging) return;
     dragging = false; stage.classList.remove("dragging");
-    velocity = 0; holdUntil = performance.now() + 5000;
+    velocity = 0; holdUntil = performance.now() + 2000;
+    var fresh = e && e.timeStamp - dragT < 80;
+    if (e && e.pointerType === "touch" && fresh) coast = Math.max(-0.3, Math.min(0.3, dragVel));
     start();
   };
   window.addEventListener("pointerup", release);
