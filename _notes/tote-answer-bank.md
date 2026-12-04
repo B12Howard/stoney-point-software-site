@@ -342,10 +342,11 @@ No hard numbers yet; these say what Remodel Showroom has seen and nothing more.
 
 ### faster-payment: How much faster will I get paid?
 Asked as: speed · faster · how long until clients pay · time to deposit · results · cash flow
-Answer: It depends on how quickly your client responds, so we don't promise a number. The fastest
-payments come in within minutes of the link being sent, because everything the client needs to say yes
-and pay is on one page. Some clients still take a few reminders and a few weeks, which is why Tote
-reminds your salesperson when a tote sits unpaid.
+Answer: It depends on how quickly your client responds, so we can't promise a number for your firm.
+In 2026, half of the totes paid through Tote were paid within about two and a half hours of being
+sent, and nine in ten within four days, because everything the client needs to say yes
+and pay is on one page. Some clients still take longer, which is why Tote reminds your salesperson when
+a tote sits unpaid.
 
 ### clients-adopt: Will my clients actually use it?
 Asked as: older clients · elderly customers · not tech savvy · not good with computers · adoption · will they like it · clients confused · hesitant · what if my client can't figure it out
