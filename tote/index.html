@@ -18,7 +18,7 @@
 /* Layout: headline and copy across the top, then a full-width spiral of example totes built from real product selections; click one to try it as the client. */
 :root {
   color-scheme: light;
-  --bg: #faf8f4;
+  --bg: #ffffff;
   --surface: #ffffff;
   --ink: #1a1714;
   --muted: #4d4740;
@@ -36,7 +36,7 @@
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
-/* The scroll effects (scattering caption words, the page-turn flap) reach past the screen edges.
+/* The scroll effects (the tote spiral, the page-turn flap) reach past the screen edges.
    Clip that on the root too, or phones let the whole page slide sideways. clip keeps sticky sections working. */
 html { overflow-x: hidden; }
 @supports (overflow: clip) { html, body { overflow-x: clip; } }
@@ -328,7 +328,6 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .steps { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
 .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .step.flip > figure { order: -1; }
-.step-n { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rust); }
 .step h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.4rem, 2.2vw, 1.85rem); line-height: 1.2; margin: .35rem 0 .6rem; }
 .step p { margin: 0 0 .75rem; }
 .step figure { margin: 0; }
@@ -415,26 +414,22 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .scene { position: relative; height: 260vh; margin-bottom: -55vh; }
 /* The next section rises over the last of the scene while the totes fly out. */
 .scene + .sec { position: relative; z-index: 4; }
-.caption .w { display: inline-block; will-change: transform, opacity; }
 .show > .wrap:first-child { will-change: transform, opacity; }
 
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.hero { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 1.5rem; text-align: center; padding: 0 max(20px, 5vw) 6vh; }
-.hero h1 { font-size: clamp(2.7rem, 7vw, 5.8rem); line-height: 1.02; max-width: 14ch; letter-spacing: -.02em; }
-.hero h1 .w { display: inline-block; will-change: transform, opacity; }
-.hero .lede { max-width: 40rem; text-align: center; font-size: 1.1rem; }
-.hero .stat { margin: 0; max-width: 34rem; text-align: center; color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.45; }
+/* Front-page layout: the headline on the left, the explanation, stat and credit beside it. */
+.hero { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-content: center; align-items: end; gap: 1.5rem clamp(2rem, 5vw, 4.5rem); text-align: left; max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 6vh; }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 5.4rem); line-height: 1.02; max-width: 12ch; letter-spacing: -.02em; }
+.hero-side { display: grid; gap: 1.1rem; padding-bottom: .6rem; }
+.hero .lede { max-width: 34rem; font-size: 1.06rem; }
+.hero .stat { margin: 0; max-width: 34rem; color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.45; border-top: 2px solid var(--green); padding-top: .9rem; }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); align-items: start; } .hero h1 { max-width: 14ch; } }
 .hero .credit { margin: 0; color: var(--faint); font-size: .95rem; }
 .hero .credit a { color: var(--green); text-underline-offset: .2em; }
-/* In the hero's own flow, so it always sits below the credit line instead of over it on short phone screens. */
-.scroll-cue { margin: .5rem 0 0; text-align: center; color: var(--faint); font-size: .85rem; }
 @media (max-width: 560px) { .hero { gap: 1.1rem; } .hero .lede { font-size: 1rem; } .hero .stat { font-size: .94rem; } .hero .credit { font-size: .88rem; } }
 /* Short phone screens (toolbars showing, smaller iPhones): keep the headline clear of the top bar. */
 @media (max-width: 560px) { .hero { padding-top: 64px; } }
 @media (max-width: 560px) and (max-height: 720px) { .hero h1 { font-size: 2.3rem; } .hero { gap: .85rem; } .hero .lede { font-size: .94rem; line-height: 1.5; } .hero .stat { font-size: .88rem; } }
-.scroll-cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
-.scroll-cue span::after { content: "\2193"; display: block; margin-top: .2rem; }
-@keyframes cue { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(6px); opacity: 1; } }
 .show { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .show > .wrap, .show > .caption { width: 100%; }
 .show .stage { height: min(680px, calc(100svh - 110px)); }
@@ -445,20 +440,19 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .scene.static .pin { position: static; height: auto; overflow: visible; }
 .scene.static .hero { position: static; padding-block: 4rem 1rem; }
 .scene.static .show { position: static; opacity: 1; pointer-events: auto; }
-.scene.static .scroll-cue { display: none; }
 
 /* Everything below eases in as it arrives. */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
 .reveal.in { opacity: 1; transform: none; }
 .yn-col.reveal:nth-child(2), .card.reveal:nth-child(2) { transition-delay: .12s; }
 .card.reveal:nth-child(3) { transition-delay: .24s; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .scroll-cue span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 </style>
 
 <style>
 /* ---------- How Tote works: a stack of pages; scrolling folds each one over from its corner ---------- */
 :root { --flap-edge: color-mix(in srgb, var(--surface) 88%, var(--ink)); --flap-light: var(--surface); --flap-mid: color-mix(in srgb, var(--surface) 96%, var(--ink)); --flap-dark: color-mix(in srgb, var(--surface) 91%, var(--ink)); }
-.book-sec { padding-block: 0; }
+.book-sec { padding-block: 0; background: #CBEDEA; --bg: #CBEDEA; }
 .book-scene { position: relative; height: 265vh; }
 .book-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-content: center; overflow: hidden; }
 .book-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; }
@@ -468,7 +462,6 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .book::before { content: ""; position: absolute; inset: 0; background: var(--surface); box-shadow: var(--shadow); }
 .page { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
 .page-inner { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: center; padding: clamp(1.25rem, 3.5vw, 3rem); }
-.page .step-n { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rust); }
 .page h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.15; margin: .4rem 0 .8rem; }
 .page p { color: var(--muted); margin: 0 0 .8rem; }
 .page figure { margin: 0; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; }
@@ -502,10 +495,11 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
   <div class="pin">
     <section class="hero" id="top">
       <h1 id="hero-h">Your clients approve and pay for their remodel from one link.</h1>
+      <div class="hero-side">
       <p class="lede">Instead of sending a PDF, following it with a signature request and an invoice, and waiting for their check, you send your client one link. They go through every item, agree to your terms and pay through your own payment provider, and your team can order products as soon as they've paid.</p>
       <p class="stat">Hundreds of totes have gone out since 2025, and half of the ones paid in 2026 were paid within about two and a half hours of being sent.</p>
       <p class="credit">Built with <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a> in the Hamptons, where it has handled client orders since 2025.</p>
-      <p class="scroll-cue" aria-hidden="true"><span>Scroll to see some totes</span></p>
+      </div>
     </section>
     <div class="show" id="show">
       <div class="wrap"><div class="stage" id="stage"><div class="helix" id="helix"></div></div></div>
@@ -578,28 +572,28 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
       <div class="book" id="book">
         <article class="page" aria-label="Step 1 of 4">
           <div class="page-inner">
-            <div class="page-text"><span class="step-n">Step 1 of 4</span><h3>Build it where you already spec.</h3><p>Open your Gather project, tick the items and click Create Tote, which the <a href="https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" target="_blank" rel="noopener">Tote extension for Chrome</a> adds to the page. Photos, SKUs, quantities and prices come over as they are, so nobody retypes a spec sheet. Not on Gather? Upload a spreadsheet.</p>
+            <div class="page-text"><h3>Build it where you already spec.</h3><p>Open your Gather project, tick the items and click Create Tote, which the <a href="https://chromewebstore.google.com/detail/tote-extension/kaoenfijafokpfpkgbnjcnjnhfhjjlfa" target="_blank" rel="noopener">Tote extension for Chrome</a> adds to the page. Photos, SKUs, quantities and prices come over as they are, so nobody retypes a spec sheet. Not on Gather? Upload a spreadsheet.</p>
         <p>Set the deposit, the amount due today and any discounts before the link goes out.</p></div>
             <figure><img src="../images/tote/create-tote.jpg" width="930" height="740" loading="lazy" alt="Tote settings with Apply deposit, Apply partial payment at 50% now, and the Pay Up Front and Multi-Room discounts checked"><figcaption>Deposit, partial payment and discounts, set per tote.</figcaption></figure>
           </div>
         </article>
         <article class="page" aria-label="Step 2 of 4">
           <div class="page-inner">
-            <div class="page-text"><span class="step-n">Step 2 of 4</span><h3>They decide item by item.</h3><p>Items are grouped by room with photos, quantities and prices. Your client taps Yes or No on each one. No account, no download, works on a phone.</p>
+            <div class="page-text"><h3>They decide item by item.</h3><p>Items are grouped by room with photos, quantities and prices. Your client taps Yes or No on each one. No account, no download, works on a phone.</p>
         <p>Lock the items the job depends on so they can't be dropped. When the client pays, your team sees what they said no to, so you know what to follow up on.</p></div>
             <figure><img src="../images/tote/client-decline.jpg" width="1600" height="1066" loading="lazy" alt="Mudroom and primary bath items on a tote, with the brass wall sconce marked No"><figcaption>The client passed on the sconces. Everything else stays in the order.</figcaption></figure>
           </div>
         </article>
         <article class="page" aria-label="Step 3 of 4">
           <div class="page-inner">
-            <div class="page-text"><span class="step-n">Step 3 of 4</span><h3>Terms and payment in the same step.</h3><p>Before they can pay, your client reads your terms and clicks I Agree. Then they pay by card. Your terms print on their receipt.</p>
+            <div class="page-text"><h3>Terms and payment in the same step.</h3><p>Before they can pay, your client reads your terms and clicks I Agree. Then they pay by card. Your terms print on their receipt.</p>
         <p>That replaces the separate signature request and the separate invoice.</p></div>
             <figure><img src="../images/tote/terms-agree.jpg" width="1600" height="1066" loading="lazy" alt="Checkout page with the firm's Terms of Service open and an I Agree button"><figcaption>Your terms, accepted before the card is charged.</figcaption></figure>
           </div>
         </article>
         <article class="page" aria-label="Step 4 of 4">
           <div class="page-inner">
-            <div class="page-text"><span class="step-n">Step 4 of 4</span><h3>Everyone knows it's paid.</h3><p>The client gets a PDF receipt from your email address. Your team gets a Slack message or an email listing what sold and what didn't.</p>
+            <div class="page-text"><h3>Everyone knows it's paid.</h3><p>The client gets a PDF receipt from your email address. Your team gets a Slack message or an email listing what sold and what didn't.</p>
         <p>Every tote shows on one dashboard with its status and salesperson.</p></div>
             <figure><img src="../images/tote/dashboard.jpg" width="1533" height="665" loading="lazy" alt="Totes dashboard listing five projects as Pending, Payment on hold, Partial balance due and Paid, with salespeople"><figcaption>Paid, part-paid, on hold and still waiting, by salesperson.</figcaption></figure>
           </div>
@@ -1554,33 +1548,9 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 
   if (reduce) { scene.classList.add("static"); return; }
 
-  // Split the headline into words; each drifts off in its own direction.
-  var text = h.textContent.trim().split(/\s+/);
-  h.setAttribute("aria-label", h.textContent.trim());
-  h.textContent = "";
-  var words = text.map(function (t, i) {
-    var w = document.createElement("span");
-    w.className = "w"; w.setAttribute("aria-hidden", "true"); w.textContent = t;
-    h.append(w, i < text.length - 1 ? " " : "");
-    var dir = i % 2 ? 1 : -1;
-    w.v = [dir * (10 + (i * 37) % 26), -(16 + (i * 53) % 34), dir * (5 + (i * 29) % 16)];
-    return w;
-  });
-  var rest = Array.prototype.slice.call(hero.querySelectorAll(".lede, .stat, .credit, .scroll-cue"));
-
-  // The caption under the totes bursts apart the same way when the totes leave.
+  // The headline and the text beside it fade up and away together; the caption leaves with the totes.
+  var rest = Array.prototype.slice.call(hero.querySelectorAll("h1, .hero-side"));
   var cap = show.querySelector(".caption"), spinner = show.firstElementChild;
-  var capText = cap.textContent.trim().split(/\s+/);
-  cap.setAttribute("aria-label", cap.textContent.trim());
-  cap.textContent = "";
-  var capWords = capText.map(function (t, i) {
-    var w = document.createElement("span");
-    w.className = "w"; w.setAttribute("aria-hidden", "true"); w.textContent = t;
-    cap.append(w, i < capText.length - 1 ? " " : "");
-    var dir = i % 2 ? 1 : -1;
-    w.v = [dir * (8 + (i * 41) % 30), 10 + (i * 47) % 30, dir * (6 + (i * 31) % 22)];
-    return w;
-  });
 
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   function ease(x) { return x * x * (3 - 2 * x); }
@@ -1589,13 +1559,8 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     var p = total > 0 ? clamp(-scene.getBoundingClientRect().top / total) : 1;
     // Pinned for 160vh of scrolling: headline out by ~47vh, totes in by ~75vh,
     // a short hold, then from ~90vh the totes swell and fade as the caption bursts.
-    var a = ease(clamp(p / 0.29));
-    words.forEach(function (w) {
-      w.style.transform = "translate(" + (w.v[0] * a).toFixed(2) + "vw," + (w.v[1] * a).toFixed(2) + "vh) rotate(" + (w.v[2] * a).toFixed(2) + "deg)";
-      w.style.opacity = (1 - a).toFixed(3);
-    });
-    var b = ease(clamp(p / 0.16));
-    rest.forEach(function (el) { el.style.opacity = (1 - b).toFixed(3); el.style.transform = "translateY(" + (-28 * b).toFixed(1) + "px)"; });
+    var a = ease(clamp(p / 0.22));
+    rest.forEach(function (el) { el.style.opacity = (1 - a).toFixed(3); el.style.transform = "translateY(" + (-36 * a).toFixed(1) + "px)"; });
     hero.style.visibility = a >= 1 ? "hidden" : "";
     hero.style.pointerEvents = a > 0.5 ? "none" : "";
     var c = ease(clamp((p - 0.1) / 0.37));
@@ -1605,10 +1570,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
     // The totes sink back and fade, so their text never gets blown up.
     spinner.style.transform = "translateY(" + (-8 * e).toFixed(2) + "vh) scale(" + (1 - 0.35 * e).toFixed(4) + ")";
     spinner.style.opacity = (1 - 0.9 * e).toFixed(3);
-    capWords.forEach(function (w) {
-      w.style.transform = "translate(" + (w.v[0] * e).toFixed(2) + "vw," + (w.v[1] * e).toFixed(2) + "vh) rotate(" + (w.v[2] * e).toFixed(2) + "deg)";
-      w.style.opacity = (1 - e).toFixed(3);
-    });
+    cap.style.opacity = (1 - e).toFixed(3);
     show.classList.toggle("leaving", e > 0);
     show.style.visibility = e >= 1 ? "hidden" : "";
     show.style.pointerEvents = c > 0.6 && e < 0.4 ? "auto" : "none";
