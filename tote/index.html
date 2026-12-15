@@ -450,6 +450,8 @@ body { margin: 0; }
 .hero .stat { margin: 0; color: var(--ink); font-weight: 600; font-size: 15.5px; line-height: 1.45; border-top: 2px solid var(--green); padding-top: 15px; }
 .hero .credit { margin: 0; color: var(--faint); font-size: 14px; }
 .hero .credit a { color: var(--green); text-underline-offset: .2em; }
+/* The room's name heads its items, in the app's own type (the system font). */
+.hero .room { position: absolute; left: 648px; top: 18px; margin: 0; font: 600 18px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--app-ink); }
 .smp { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
 .smp .pic { height: var(--h); background: center / cover no-repeat; }
 .smp.mat .pic { box-shadow: 0 1px 1px rgba(38, 22, 58, .3), 0 8px 18px rgba(38, 22, 58, .22); }
@@ -485,9 +487,14 @@ body { margin: 0; }
   .table { position: static; transform: none; width: auto; height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 24px; padding: 28px; }
   .paper { position: static; transform: none; width: auto; grid-column: 1 / -1; padding: 30px 32px 28px; }
   .hero h1 { font-size: 46px; max-width: 16ch; }
+  .hero .room { position: static; grid-column: 1 / -1; }
   .smp { position: static; width: auto; } .smp .pic { height: 132px; }
   .smp.slab .txt { padding-left: 0; } .smp.side { display: none; }
   .b-bar { position: static; width: auto; grid-column: 1 / -1; }
+}
+@media (min-width: 561px) and (max-width: 899px) and (max-height: 1120px) {
+  .table { gap: 16px 24px; padding: 20px 28px; } .paper { padding: 24px 30px 22px; } .hero h1 { font-size: 40px; }
+  .smp .pic { height: 104px; }
 }
 @media (max-width: 560px) {
   .table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 14px; font-size: 12px; }
@@ -495,6 +502,7 @@ body { margin: 0; }
   .hero-side { margin-top: 12px; gap: 11px; } .hero .lede { font-size: 14.5px; line-height: 1.48; } .hero .stat { font-size: 14px; padding-top: 10px; }
   .hero .lede span, .b-bar p, .b-bar small span, .smp.opt, .smp.slab { display: none; }
   .hero .credit { font-size: 12.5px; }
+  .hero .room { font-size: 14px; }
   .smp .pic { height: 70px; } .smp.brick .pic { background-size: 100% 39px; -webkit-mask: linear-gradient(#000 0 35px, transparent 35px 39px, #000 39px); mask: linear-gradient(#000 0 35px, transparent 35px 39px, #000 39px); }
   .smp b { margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pick { margin-top: 3px; } .pick button { padding: 6px 9px; }
@@ -503,7 +511,7 @@ body { margin: 0; }
 @media (max-width: 560px) and (max-height: 820px) { .hero .credit { display: none; } .smp .pic { height: 62px; } }
 @media (max-width: 560px) and (max-height: 800px) { .hero .lede { display: none; } }
 @media (max-width: 560px) and (max-height: 700px) { .hero .credit { display: none; } .smp .pic { height: 56px; } .hero h1 { font-size: 28px; } }
-@media (max-width: 560px) and (max-height: 600px) { .hero .stat { display: none; } .hero-side { display: none; } }
+@media (max-width: 560px) and (max-height: 600px) { .smp .pic { height: 44px; } .hero .stat { display: none; } .hero-side { display: none; } }
 .show { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .show > .wrap, .show > .caption { width: 100%; }
 .show .stage { height: min(680px, calc(100svh - 110px)); }
@@ -1055,9 +1063,9 @@ body { margin: 0; }
   (function () {
     // name, short name, qty, price, picture, then how it lies on the board: class, x, y, width, height, picture size.
     var rows = [
-      ["Montblanc Aquamarine porcelain, 12x24", "Aquamarine porcelain", "81.4 sq ft", 838.21, "montblanc-aquamarine-porcelain-12x24", "mat slab", 520, -14, 400, 220],
-      ["Montblanc Aquamarine mosaic, 2x2", "Aquamarine mosaic", "16", 420.8, "montblanc-aquamarine-mosaic-2x2", "mat", 890, 44, 190, 190],
-      ["Rejuvenation wide metal framed mirror", "Metal framed mirror", "1", 495, "rejuvenation-wide-metal-framed-mirror", "cut opt", 1136, 22, 190, 212],
+      ["Montblanc Aquamarine porcelain, 12x24", "Aquamarine porcelain", "81.4 sq ft", 838.21, "montblanc-aquamarine-porcelain-12x24", "mat slab", 520, 56, 400, 150],
+      ["Montblanc Aquamarine mosaic, 2x2", "Aquamarine mosaic", "16", 420.8, "montblanc-aquamarine-mosaic-2x2", "mat", 890, 70, 176, 176],
+      ["Rejuvenation wide metal framed mirror", "Metal framed mirror", "1", 495, "rejuvenation-wide-metal-framed-mirror", "cut opt", 1136, 56, 190, 190],
       ["Willow Nashville 36\" vanity, center sink", "36\" vanity, center sink", "1", 1275, "willow-nashville-36-vanity-center-sink", "cut", 648, 306, 270, 252],
       ["Gen Rose Savoy wall tile, 4x12, Sage", "Savoy wall tile, sage", "40", 430, "gen-rose-savoy-wall-tile-4x12-sage", "mat brick", 950, 330, 186, 126],
       ["Brizo Invari widespread faucet, 1.2 GPM", "Brizo Invari faucet", "1", 860, "brizo-invari-widespread-faucet-1-2-gpm", "cut", 1164, 322, 190, 134],
@@ -1077,6 +1085,7 @@ body { margin: 0; }
       count.textContent = ""; count.append(el("span", null, f.project + ", "), chosen.length + " of " + rows.length + " items");
       total.textContent = usd.format(totals(f, chosen).total);
     }
+    board.append(el("h2", "room", f.items[0].area));
     rows.forEach(function (r, i) {
       var s = el("div", "smp " + r[5]), pic = el("div", "pic"), txt = el("div", "txt"), ans = el("div", "pick");
       s.style.cssText = "--i:" + i + ";--x:" + r[6] + "px;--y:" + r[7] + "px;--w:" + r[8] + "px;--h:" + r[9] + "px;--pw:176px";
