@@ -273,10 +273,20 @@ Status: The webhook part is NOT LIVE YET (built, not deployed).
 
 ### data-ownership: Who owns the data?
 Asked as: my data · ownership · can I leave · lock-in · export my data · what happens if I cancel · delete my data
-Answer: You do. Payments settle in your merchant account and receipts go out from your email. If you
-cancel, we give you a full export of your data and then delete it from Tote.
+Answer: You do. Your firm's records sit in a database of their own, payments settle in your merchant
+account, and receipts go out from your email. If you cancel, we give you a full export of your data and
+then delete your copy of Tote.
 Status: FEATURE NEEDED. Today an owner can only export the tote report; a full export and the deletion
 are done by hand until the export-and-delete feature is built. Backups keep deleted data for up to 7 days.
+
+### separate-copy: Is our data mixed with other firms'?
+Asked as: shared · separate · private · other companies · where is it hosted · hosting · server · backups · who can see our data
+Answer: No. Every firm gets its own copy of Tote, running on its own server with its own database and
+file storage, so your projects, receipts and logins are kept apart from every other firm's. We take care
+of the hosting, updates and backups.
+Status: True only for firms on their own copy (`single-client-copy.md` in the app repo). Each has its own
+server, database and bucket, but the databases share one managed Postgres cluster, so never claim separate
+database hardware. Receipt backups need the nightly job in that guide.
 
 ### card-security: Is my clients' card information safe?
 Asked as: PCI · card details · secure · encryption · hacking · safe to pay · credit card security
@@ -305,7 +315,8 @@ Asked as: price · pricing · cost · how much · monthly · subscription · fee
 Answer: There are two plans. Studio is $149 a month for solo designers and small studios, with up to 3
 logins and email alerts. Firm is $299 a month for larger teams, with up to 15 logins, Slack alerts,
 Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per
-transaction or adds anything to your payments.
+transaction or adds anything to your payments. Either way your firm gets its own private copy of Tote, with
+hosting, updates and backups included.
 Link: Pricing
 Status: Pipedrive and webhooks in the Firm plan are NOT LIVE YET (built, not deployed).
 ### free-month: Can we try it first?
@@ -326,8 +337,8 @@ not ours.
 
 ### why-no-signup: Why can't I just sign up?
 Asked as: sign up · self serve · create an account · try it now · request access · waitlist
-Answer: We take on a few firms at a time and set each one up ourselves. That way setup gets done right,
-and we stay close to how you actually work.
+Answer: Every firm gets its own copy of Tote, and we set each one up ourselves, so we take on a few
+firms at a time. That way setup gets done right and we stay close to how you actually work.
 
 ### support: What if something goes wrong?
 Asked as: support · help · contact · problem · bug · who do I call · customer service
