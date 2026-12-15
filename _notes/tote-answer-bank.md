@@ -165,9 +165,19 @@ and the terms print on their receipt, so the agreement and the payment are one s
 to chase.
 
 ### branding: Will my clients see Tote's name?
-Asked as: white label · my logo · my branding · my colours · does it say Tote · custom domain
+Asked as: white label · my logo · my branding · my colours · does it say Tote
 Answer: Your clients see your firm: your logo, colours and company name on the tote, and receipts sent from
 your own email address. We set this up with you so it looks like part of your business.
+
+### client-address: What web address will my clients see?
+Asked as: custom domain · own domain · subdomain · URL · website address · will they trust the link · does the link look like spam · branded link
+Answer: An address on your own domain, such as tote.your-firm.com, which is also where your team signs
+in. Your clients stay on it from the link you send through to payment, so they know the page asking for
+their card is yours. You add one record to your domain's settings, and we walk you through it during
+setup.
+Status: Needs the firm's own copy with `FIRM_HOST` set and a CNAME from the firm (`single-client-copy.md` in the
+app repo). Built and tested locally; not yet run on a real domain. A firm that can't add the record uses
+`{firm}.totesyes.com` instead.
 
 ### receipt: Does the client get a receipt?
 Asked as: receipt · invoice · confirmation · proof of payment · PDF receipt · email confirmation
