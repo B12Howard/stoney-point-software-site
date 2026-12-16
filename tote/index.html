@@ -486,7 +486,8 @@ body { margin: 0; }
    stick, then the page goes on without them. No script moves anything here: phones scroll on their own, and whatever
    a script moves along with them shakes. */
 @media (max-width: 899px) {
-  .scene.after { box-sizing: border-box; height: 300vh; --bg: #e8e1f1; background: var(--bg); overflow: hidden; overflow: clip; }
+  /* The totes hold still for the 55svh past one screen, then scroll away with the next section right behind them. */
+  .scene.after { box-sizing: content-box; height: 155vh; height: 155svh; margin-bottom: 0; --bg: #e8e1f1; background: var(--bg); overflow: hidden; overflow: clip; }
   .scene.after .pin { overflow: visible; }
   .hero.flow { inset: 0 0 auto; background: none; overflow: visible; pointer-events: none; }
   .table { position: static; transform: none; width: auto; height: auto; background: none; }
@@ -501,9 +502,7 @@ body { margin: 0; }
   .scene.after .stage::before { display: none; }
   .scene.after .caption { position: relative; z-index: 3; }
   .scene.after .paper { will-change: transform; }
-  .lid, .sheet { position: absolute; pointer-events: none; opacity: 0; will-change: opacity; }
-  .lid { left: 0; right: 0; bottom: 80%; height: 100vh; z-index: 2; background: linear-gradient(to top, transparent, var(--bg) 110px); }
-  .sheet { inset: 0; z-index: 3; background: #fff; }
+  .lid { position: absolute; pointer-events: none; opacity: 0; will-change: opacity; left: 0; right: 0; bottom: 80%; height: 100vh; z-index: 2; background: linear-gradient(to top, transparent, var(--bg) 110px); }
   .scene.static .hero.flow { min-height: 0; }
 }
 @media (max-width: 560px) {
@@ -1733,15 +1732,15 @@ body { margin: 0; }
   }
 
   // On narrow screens the headline's page lies over the turning totes and scrolls away with the rest of the page.
-  var narrow = window.matchMedia("(max-width: 899px)"), paper = hero.querySelector(".paper"), pin = show.parentNode;
-  var stage = document.getElementById("stage"), lid = document.createElement("div"), sheet = document.createElement("div"), low = 0;
-  lid.className = "lid"; sheet.className = "sheet";
+  var narrow = window.matchMedia("(max-width: 899px)"), paper = hero.querySelector(".paper");
+  var stage = document.getElementById("stage"), lid = document.createElement("div"), low = 0;
+  lid.className = "lid";
   function place() {
     var flow = narrow.matches;
     if (flow !== hero.classList.contains("flow")) {
       hero.classList.toggle("flow", flow); scene.classList.toggle("after", flow);
-      if (flow) { scene.prepend(hero); stage.append(lid); pin.append(sheet); }
-      else { show.before(hero); lid.remove(); sheet.remove(); }
+      if (flow) { scene.prepend(hero); stage.append(lid); }
+      else { show.before(hero); lid.remove(); }
       hero.style.cssText = show.style.cssText = ""; scene.style.paddingTop = "";
       [].forEach.call(show.children, function (el) { el.style.cssText = ""; });
     }
@@ -1786,13 +1785,10 @@ body { margin: 0; }
     show.style.pointerEvents = c > 0.6 && e < 0.4 ? "auto" : "none";
   }
   function slide() {
-    var y = -scene.getBoundingClientRect().top, H = pin.offsetHeight, page = paper.offsetHeight;
-    var e = ease(clamp((y - 1.15 * H) / (0.6 * H)));
+    var y = -scene.getBoundingClientRect().top, page = paper.offsetHeight;
     lid.style.opacity = clamp((y - low) / Math.max(1, page - low)).toFixed(3);
-    sheet.style.opacity = e.toFixed(3);
     // Nothing here can be pressed while the copy is still on the screen (its last 24px are blank).
-    show.style.pointerEvents = y >= page - 24 && e < 0.4 ? "auto" : "none";
-    show.style.visibility = e >= 1 ? "hidden" : "";
+    show.style.pointerEvents = y >= page - 24 ? "auto" : "none";
   }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
