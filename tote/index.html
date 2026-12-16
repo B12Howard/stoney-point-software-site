@@ -53,7 +53,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem
 .cta:focus-visible, .tote:focus-visible, .m button:focus-visible, .x:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
 /* The spiral */
-.stage { position: relative; height: 680px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.stage { position: relative; height: 680px; overflow: hidden; overflow: clip; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .stage.dragging { cursor: grabbing; }
 .stage::before, .stage::after { content: ""; position: absolute; left: 0; right: 0; height: 20%; z-index: 2; pointer-events: none; }
 .stage::before { top: 0; background: linear-gradient(to bottom, var(--bg) 8%, transparent); }
@@ -434,7 +434,7 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .scene + .sec { position: relative; z-index: 4; }
 .show > .wrap:first-child { will-change: transform, opacity; }
 
-.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; }
 /* Front-page layout: the headline on the left, the explanation, stat and credit beside it. */
 /* The first screen is a table of samples with the headline on a sheet of paper lying on it.
    Every Yes and No works, and the total follows. The table is drawn 1440 by 720 and scaled by --z. */
@@ -481,37 +481,28 @@ body { margin: 0; }
   @keyframes press { 40% { transform: scale(1.16); } }
   @keyframes lay { from { opacity: 0; transform: translateY(-18px) scale(1.05); } }
 }
-/* Narrow screens: the paper first, then the samples in a grid under it. */
+/* Narrow screens: the page with the headline lies on top of the turning totes, which show along the right and the
+   bottom. Scrolling slides the page off them (the script at the end brings them up into the middle). */
 @media (max-width: 899px) {
-  .hero { overflow: hidden; }
-  .table { position: static; transform: none; width: auto; height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 24px; padding: 28px; }
-  .paper { position: static; transform: none; width: auto; grid-column: 1 / -1; padding: 30px 32px 28px; }
-  .hero h1 { font-size: 46px; max-width: 16ch; }
-  .hero .room { position: static; grid-column: 1 / -1; }
-  .smp { position: static; width: auto; } .smp .pic { height: 132px; }
-  .smp.slab .txt { padding-left: 0; } .smp.side { display: none; }
-  .b-bar { position: static; width: auto; grid-column: 1 / -1; }
-}
-@media (min-width: 561px) and (max-width: 899px) and (max-height: 1120px) {
-  .table { gap: 16px 24px; padding: 20px 28px; } .paper { padding: 24px 30px 22px; } .hero h1 { font-size: 40px; }
-  .smp .pic { height: 104px; }
+  .scene.after { height: 300vh; --bg: #e8e1f1; background: var(--bg); }
+  .hero.flow { inset: 0 0 auto; background: none; overflow: visible; pointer-events: none; }
+  .table { position: static; transform: none; width: auto; height: auto; background: none; }
+  .paper { position: relative; transform: none; left: auto; top: auto; box-sizing: border-box; width: calc(100% - 34px); min-height: min(calc(100vh - 200px), 620px); min-height: min(calc(100svh - 200px), 620px); display: grid; align-content: center; padding: 26px 24px 28px; pointer-events: auto; }
+  .hero h1 { font-size: clamp(34px, 10.8vw, 60px); line-height: 1.04; }
+  .smp, .hero .room, .b-bar { display: none; }
+  .show > .wrap:first-child { padding-inline: 0; }
+  /* While the page covers them, the totes run on past the caption's place, to the bottom of the screen. */
+  .scene.after .stage { overflow: visible; clip-path: inset(0 0 calc(var(--low, 0px) * -1) 0); }
+  .scene.after .stage::after { bottom: calc(var(--low, 0px) * -1); }
+  .scene.static .hero.flow { min-height: 0; }
 }
 @media (max-width: 560px) {
-  .table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 14px; font-size: 12px; }
-  .paper { padding: 18px 18px 16px; } .hero h1 { font-size: 31px; max-width: none; }
-  .hero-side { margin-top: 12px; gap: 11px; } .hero .lede { font-size: 14.5px; line-height: 1.48; } .hero .stat { font-size: 14px; padding-top: 10px; }
-  .hero .lede span, .b-bar p, .b-bar small span, .smp.opt, .smp.slab { display: none; }
-  .hero .credit { font-size: 12.5px; }
-  .hero .room { font-size: 14px; }
-  .smp .pic { height: 70px; } .smp.brick .pic { background-size: 100% 39px; -webkit-mask: linear-gradient(#000 0 35px, transparent 35px 39px, #000 39px); mask: linear-gradient(#000 0 35px, transparent 35px 39px, #000 39px); }
-  .smp b { margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pick { margin-top: 3px; } .pick button { padding: 6px 9px; }
-  .b-bar { gap: 12px; padding: 8px 8px 8px 14px; justify-content: space-between; } .b-bar div { flex: 1 1 0; min-width: 0; } .b-bar small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .b-bar strong { font-size: 21px; } .b-bar button { padding: 11px 14px; font-size: 13px; }
+  .hero-side { margin-top: 18px; gap: 14px; } .hero .stat { font-size: 14.5px; padding-top: 13px; } .hero .credit { font-size: 13px; }
+  .hero .lede span { display: none; }
 }
-@media (max-width: 560px) and (max-height: 820px) { .hero .credit { display: none; } .smp .pic { height: 62px; } }
-@media (max-width: 560px) and (max-height: 800px) { .hero .lede { display: none; } }
-@media (max-width: 560px) and (max-height: 700px) { .hero .credit { display: none; } .smp .pic { height: 56px; } .hero h1 { font-size: 28px; } }
-@media (max-width: 560px) and (max-height: 600px) { .smp .pic { height: 44px; } .hero .stat { display: none; } .hero-side { display: none; } }
+/* Short phones lose the credit, then the numbers, so the totes still show below the page. */
+@media (max-width: 560px) and (max-height: 740px) { .hero .credit { display: none; } .paper { padding-block: 18px 22px; } }
+@media (max-width: 560px) and (max-height: 600px) { .hero .stat { display: none; } }
 .show { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .show > .wrap, .show > .caption { width: 100%; }
 .show .stage { height: min(680px, calc(100svh - 110px)); }
@@ -589,7 +580,7 @@ body { margin: 0; }
     </section>
     <div class="show" id="show">
       <div class="wrap"><div class="stage" id="stage"><div class="helix" id="helix"></div></div></div>
-      <p class="wrap caption">Each card is a tote made from real product selections. Click one to try it the way your client would; nothing gets charged.</p>
+      <p class="wrap caption">Each card is a tote made from real product selections. Open one to try it the way your client would; nothing gets charged.</p>
     </div>
   </div>
 </div>
@@ -1417,7 +1408,8 @@ body { margin: 0; }
   }
   function closeDemo() {
     overlay.hidden = true; document.documentElement.classList.remove("modal-open"); paused = false; start();
-    if (opener && opener.focus) opener.focus();
+    // Without preventScroll the browser drags a half-hidden card into view and leaves the carousel off-centre.
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
   document.getElementById("close").addEventListener("click", closeDemo);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeDemo(); });
@@ -1730,6 +1722,18 @@ body { margin: 0; }
       .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
   }
 
+  // On narrow screens the headline's page lies over the turning totes and scrolls away with the rest of the page.
+  var narrow = window.matchMedia("(max-width: 899px)"), helix = document.getElementById("helix"), paper = hero.querySelector(".paper");
+  function place() {
+    var flow = narrow.matches;
+    if (flow === hero.classList.contains("flow")) return;
+    hero.classList.toggle("flow", flow); scene.classList.toggle("after", flow);
+    if (flow) scene.prepend(hero); else show.before(hero);
+    hero.style.cssText = ""; helix.style.top = ""; scene.removeAttribute("style");
+  }
+  place();
+  window.addEventListener("resize", place);
+
   if (reduce) { scene.classList.add("static"); return; }
 
   // The whole first screen, samples and headline, fades up and away together; the caption leaves with the totes.
@@ -1743,6 +1747,7 @@ body { margin: 0; }
     var p = total > 0 ? clamp(-scene.getBoundingClientRect().top / total) : 1;
     // Pinned for 160vh of scrolling: headline out by ~47vh, totes in by ~75vh,
     // a short hold, then from ~90vh the totes swell and fade as the caption bursts.
+    if (hero.classList.contains("flow")) { slide(); return; }
     var a = ease(clamp(p / 0.22));
     rest.forEach(function (el) { el.style.opacity = (1 - a).toFixed(3); el.style.transform = "translateY(" + (-36 * a).toFixed(1) + "px)"; });
     hero.style.visibility = a >= 1 ? "hidden" : "";
@@ -1750,14 +1755,31 @@ body { margin: 0; }
     var c = ease(clamp((p - 0.1) / 0.37));
     show.style.opacity = c.toFixed(3);
     show.style.transform = "translateY(" + ((1 - c) * 14).toFixed(2) + "vh) scale(" + (0.86 + 0.14 * c).toFixed(4) + ")";
-    var e = ease(clamp((p - 0.56) / 0.4));
+    leave(ease(clamp((p - 0.56) / 0.4)), 1);
+    show.style.pointerEvents = c > 0.6 && p < 0.72 ? "auto" : "none";
+  }
+  function leave(e, capIn) {
     // The totes sink back and fade, so their text never gets blown up.
     spinner.style.transform = "translateY(" + (-8 * e).toFixed(2) + "vh) scale(" + (1 - 0.35 * e).toFixed(4) + ")";
     spinner.style.opacity = (1 - 0.9 * e).toFixed(3);
-    cap.style.opacity = (1 - e).toFixed(3);
+    cap.style.opacity = ((1 - e) * capIn).toFixed(3);
     show.classList.toggle("leaving", e > 0);
     show.style.visibility = e >= 1 ? "hidden" : "";
-    show.style.pointerEvents = c > 0.6 && e < 0.4 ? "auto" : "none";
+  }
+  // Narrow screens: the front tote starts with its top just below the page and rises to the middle as the page goes.
+  function slide() {
+    var H = window.innerHeight, y = -scene.getBoundingClientRect().top, page = paper.offsetHeight, stage = spinner.firstElementChild;
+    var up = ease(clamp((y + 80) / (page + 80))), card = helix.firstElementChild.offsetHeight;
+    var low = Math.max(0, page - 30 - (spinner.offsetTop + stage.offsetHeight / 2 - card / 2));
+    helix.style.top = "calc(50% + " + (low * (1 - up)).toFixed(1) + "px)";
+    scene.style.setProperty("--low", (160 * (1 - up)).toFixed(1) + "px");
+    var e = ease(clamp((y - 1.15 * H) / (0.6 * H)));
+    // The lilac goes back to the page's white as the totes leave.
+    scene.style.setProperty("--bg", "rgb(" + [232, 225, 241].map(function (v) { return Math.round(v + (255 - v) * e); }).join(",") + ")");
+    show.style.opacity = "1"; show.style.transform = "";
+    leave(e, clamp((up - 0.85) / 0.15) * clamp(1 - 2 * e));
+    // Nothing here can be pressed while the copy is still on the screen (its last 24px are blank).
+    show.style.pointerEvents = y >= page - 24 && e < 0.4 ? "auto" : "none";
   }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
