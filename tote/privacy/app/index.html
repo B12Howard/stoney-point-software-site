@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Privacy policy for Tote, the web app design and remodel firms use to send clients their selections and take payment, including how Tote uses Google Drive." />
+  <title>Privacy Policy: Tote app</title>
+  <link rel="icon" href="../../../images/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="../../../style.css" />
+</head>
+<body>
+  <!-- header: generated from _partials/header.html by scripts/build.mjs. Edit the partial, not this block. -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="header-brand" href="../../../index.html">
+        <img class="site-logo" src="../../../images/stoneypoint-mark.png" alt="" />
+        <span class="brand-name">Stoney Point Software</span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../index.html#work">Work</a>
+        <a href="../../../blog/">Blog</a>
+        <a class="nav-cta" href="../../../index.html#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+  <!-- /header -->
+  <main>
+    <section class="hero">
+      <img class="hero-shape" src="../../../images/hero-shape.svg" alt="" aria-hidden="true" />
+      <div class="hero-text">
+        <h2>Privacy Policy</h2>
+        <p>Tote app. Effective December 17, 2026</p>
+      </div>
+    </section>
+    <section class="content">
+      <p>
+        Tote is a web app made by Stoney Point Software LLC (&ldquo;we&rdquo;, &ldquo;us&rdquo;). Design and remodel firms use it to send their clients a link to the items picked for their project, so the client can review them, agree to the firm's terms and pay. This policy covers the Tote app. The Tote Chrome extension has <a href="../">its own privacy policy</a>.
+      </p>
+      <p>
+        Each firm gets its own copy of Tote, with its own server, database and file storage, at an address like <code>yourfirm.totesyes.com</code> or one on the firm's own domain. One firm's data is never stored with another's. The firm decides what goes into its copy and who it is for. We run the copy for the firm.
+      </p>
+
+      <h3>1. Information Tote Handles</h3>
+      <ul class="custom-bullets">
+        <li>
+          <strong>The firm's staff:</strong>
+          <ul class="custom-bullets">
+            <li>Email address and role for each person the firm invites</li>
+            <li>A one-way scrambled form of each password (never the password itself), and their two-factor sign-in setup if they turn it on</li>
+            <li>A record of sign-ins and changes made in the app, with the time and internet address, so the firm can see who did what</li>
+          </ul>
+        </li>
+        <li>
+          <strong>The firm's settings:</strong> company name, logo, colors, contact details, terms, rates, and the keys for services the firm connects. Those keys are stored encrypted.
+        </li>
+        <li>
+          <strong>The firm's clients:</strong>
+          <ul class="custom-bullets">
+            <li>The project name and the items the firm adds, and the items the client picks</li>
+            <li>What the client enters at checkout: name, email, phone and billing address, and that they accepted the terms</li>
+            <li>The order, its payment status and its receipt (a PDF)</li>
+            <li>A phone number, if the firm asks clients to confirm theirs with a text message code</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Card details:</strong> card numbers go straight from the client's browser to the firm's payment processor. Tote receives a one-time token for the charge and never sees or stores the card number.
+        </li>
+        <li>
+          <strong>Server logs:</strong> the time, internet address and page of each request, kept for security and fixing problems.
+        </li>
+      </ul>
+
+      <h3>2. Google Drive</h3>
+      <p>A firm can connect a Google account so Tote saves a copy of each receipt to a Google Drive folder the firm picks. When the firm connects, Google asks it to allow:</p>
+      <ul class="custom-bullets">
+        <li><strong>The account's email address</strong>, which Tote shows on the Integrations page so the firm knows which account is connected.</li>
+        <li><strong>Access to files Tote creates</strong> (Google's <code>drive.file</code> permission). Tote can work only with the receipt files it saves and the folder the firm picks in Google's own folder picker. It cannot see, list or open any other file in the firm's Drive.</li>
+      </ul>
+      <p>Tote uses this access only to save receipt PDFs to that folder, and to check whether a receipt is already there so it isn't saved twice. Tote keeps the connection token, the account's email address and the folder's name and ID, encrypted, in the firm's own database.</p>
+      <p>Tote does not sell Google data, use it for advertising, share it with anyone except as needed to save the receipts, or use it to train AI models. People at Stoney Point Software do not read it, unless the firm asks us to for support, it is needed for security, or the law requires it.</p>
+      <p>The firm can disconnect Google Drive at any time on its Integrations page. Tote then cancels its access with Google and deletes the token. The firm can also remove Tote's access from its Google Account's security settings. Receipts already saved stay in the firm's Drive.</p>
+      <p>
+        Tote's use and transfer of information received from Google APIs to any other app will adhere to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
+      </p>
+
+      <h3>3. How We Use Information</h3>
+      <p>Only to run Tote for the firm:</p>
+      <ul class="custom-bullets">
+        <li>Show clients their items, take payment and send receipts</li>
+        <li>Alert the firm's staff about new orders and payments</li>
+        <li>Send receipts and alerts to the services the firm connects</li>
+        <li>Keep accounts secure, and help the firm when it asks for support</li>
+      </ul>
+      <p>We do not sell personal information or use it for advertising.</p>
+
+      <h3>4. Who Information Is Shared With</h3>
+      <p>Only the companies that help Tote do its job, and only what each needs:</p>
+      <ul class="custom-bullets">
+        <li><strong>Hosting:</strong> DigitalOcean (servers, database and file storage) and Cloudflare (web addresses, network and email sending)</li>
+        <li><strong>Payments:</strong> the payment processor the firm uses, such as Authorize.net or Chipd</li>
+        <li><strong>Email and text messages:</strong> Cloudflare Email, or Postmark when the firm sends from its own address, and Twilio for text message codes</li>
+        <li><strong>Services the firm chooses to connect:</strong> such as Google Drive, Slack, Pipedrive, QuickBooks, GatherIt, or the firm's own systems</li>
+        <li><strong>The law:</strong> when required by law, or to protect people or the service</li>
+      </ul>
+
+      <h3>5. How Long Information Is Kept</h3>
+      <ul class="custom-bullets">
+        <li>A firm's data is kept while the firm uses Tote. The firm can erase a client's details from a project at any time; the order's amounts are kept for the firm's records.</li>
+        <li>When a firm stops using Tote, it can ask for a copy of its data. We then delete its copy of Tote, including its database, files and backups, within 90 days, unless the law requires us to keep something longer.</li>
+      </ul>
+
+      <h3>6. Your Choices</h3>
+      <ul class="custom-bullets">
+        <li><strong>Clients of a firm:</strong> the firm controls your information. To see, change or erase it, contact the firm. We will help the firm do it.</li>
+        <li><strong>A firm's staff:</strong> ask your firm's Tote owner, or contact us.</li>
+        <li><strong>Firms:</strong> contact us at the address below.</li>
+      </ul>
+
+      <h3>7. Security</h3>
+      <p>All traffic uses HTTPS. Passwords are stored only in scrambled form, staff can turn on two-factor sign-in, and the keys for connected services are encrypted. Each firm's data is kept in its own database.</p>
+      <p>No method of sending or storing data is 100% secure, but we take reasonable steps to protect it.</p>
+
+      <h3>8. Children's Privacy</h3>
+      <p>Tote is not meant for children under 13, and we do not knowingly collect information from them.</p>
+
+      <h3>9. Changes to This Policy</h3>
+      <p>We may update this policy. When we do, we change the effective date at the top.</p>
+
+      <h3>10. Contact</h3>
+      <ul class="custom-bullets">
+        <li><strong>Email:</strong> howard@stoneypointsoftware.com</li>
+        <li><strong>Company:</strong> Stoney Point Software LLC</li>
+      </ul>
+    </section>
+  </main>
+  <!-- footer: generated from _partials/footer.html by scripts/build.mjs. Edit the partial, not this block. -->
+  <footer class="site-footer">
+    <p class="footer-contact">
+      <a href="mailto:howard@stoneypointsoftware.com">howard@stoneypointsoftware.com</a> ·
+      <a href="tel:+2135346018">(213) 534-6018</a>
+    </p>
+    <p>© 2026 Stoney Point Software LLC</p>
+    <p>
+      <a href="../../../index.html#work">Work</a> ·
+      <a href="../../../tote/">Tote</a> ·
+      <a href="../../../blog/">Blog</a> ·
+      <a href="../../../index.html#contact">Contact</a> ·
+      <a href="https://www.linkedin.com/company/stoney-point-software" target="_blank" rel="noopener">LinkedIn</a> ·
+      <a href="https://x.com/WorkWithHoward" target="_blank" rel="noopener">Howard on X</a>
+    </p>
+  </footer>
+  <script src="../../../source.js" defer></script>
+  <!-- /footer -->
+</body>
+</html>
