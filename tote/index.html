@@ -245,7 +245,7 @@ img.t-logo { display: block; width: 84px; height: auto; margin: -2px 0 0 -4px; }
 .topnav a:hover { color: var(--ink); }
 .topnav a.cta { color: var(--on-green); padding: .55rem 1rem; font-size: .88rem; white-space: nowrap; }
 .brand span { white-space: nowrap; }
-/* Phones: room for the tagline or the button, not both. Keep the tagline; Request access stays at the end of the page. */
+/* Phones: room for the tagline or the button, not both. Keep the tagline; Request a demo stays at the end of the page. */
 @media (max-width: 560px) { .topnav a.cta { display: none; } }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
 
@@ -569,7 +569,7 @@ body { margin: 0; }
   <nav class="topnav" aria-label="Page">
     <a href="#flow">How it works</a>
     <a href="#pricing">Pricing</a>
-    <a class="cta" href="#request">Request access</a>
+    <a class="cta" href="#request">Request a demo</a>
   </nav>
 </div>
 
@@ -815,8 +815,8 @@ body { margin: 0; }
 </section>
 
 <section class="wrap sec request" id="request" aria-labelledby="request-h">
-  <h2 id="request-h">Request access.</h2>
-  <p class="sub">Tell us a little about your firm and how you send selections now. We'll reply by email, usually within a day, to set up a short call.</p>
+  <h2 id="request-h">Request a demo.</h2>
+  <p class="sub">See how your team builds and sends a tote, from Gather to paid. Tell us a little about your firm and how you send selections now, and we'll reply by email, usually within a day, to set up a short call.</p>
   <div class="req-grid">
     <form class="req-form" id="req-form" action="https://formspree.io/f/mgvyyzro" method="POST">
       <input type="hidden" name="_subject" value="Tote access request">
@@ -828,7 +828,7 @@ body { margin: 0; }
       <label class="wide"><span>Message <span class="opt">(optional)</span></span>
         <span class="req-hint">It helps to know what software you use for specifications and how your clients pay you now.</span>
         <textarea name="message" rows="5"></textarea></label>
-      <div class="wide req-send"><button class="cta" type="submit">Request access</button><span class="req-status" id="req-status" role="status" aria-live="polite"></span></div>
+      <div class="wide req-send"><button class="cta" type="submit">Request a demo</button><span class="req-status" id="req-status" role="status" aria-live="polite"></span></div>
     </form>
     <div class="req-direct">
       <p>Or reach Howard directly.</p>
@@ -1392,7 +1392,7 @@ body { margin: 0; }
     var other = el("button", "x", "Try another firm's tote");
     other.type = "button";
     other.addEventListener("click", closeDemo);
-    var req = el("a", "cta", "Request access");
+    var req = el("a", "cta", "Request a demo");
     req.href = "#request";
     req.addEventListener("click", function (e) {
       e.preventDefault(); closeDemo();
