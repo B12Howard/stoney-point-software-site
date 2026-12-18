@@ -166,8 +166,8 @@ to chase.
 
 ### branding: Will my clients see Tote's name?
 Asked as: white label · my logo · my branding · my colours · does it say Tote
-Answer: Your clients see your firm: your logo, colours and company name on the tote, and receipts sent from
-your own email address. We set this up with you so it looks like part of your business.
+Answer: Your clients see your firm: your logo, colours and company name on the tote, and receipts sent in
+your firm's name, with replies coming straight to you. We set this up with you so it looks like part of your business.
 
 ### client-address: What web address will my clients see?
 Asked as: custom domain · own domain · subdomain · URL · website address · will they trust the link · does the link look like spam · branded link
@@ -181,7 +181,7 @@ app repo). Built and tested locally; not yet run on a real domain. A firm that c
 
 ### receipt: Does the client get a receipt?
 Asked as: receipt · invoice · confirmation · proof of payment · PDF receipt · email confirmation
-Answer: Yes. As soon as they pay, the client gets a PDF receipt by email from your address, listing what
+Answer: Yes. As soon as they pay, the client gets a PDF receipt by email in your firm's name, listing what
 they bought, what they paid, any balance still due and the terms they agreed to. Your team can download
 the same receipt from the tote's page or send it again.
 
@@ -284,7 +284,7 @@ Status: The webhook part is NOT LIVE YET (built, not deployed).
 ### data-ownership: Who owns the data?
 Asked as: my data · ownership · can I leave · lock-in · export my data · what happens if I cancel · delete my data
 Answer: You do. Your firm's records sit in a database of their own, payments settle in your merchant
-account, and receipts go out from your email. If you cancel, we give you a full export of your data and
+account, and receipts go out in your name, with replies coming to you. If you cancel, we give you a full export of your data and
 then delete your copy of Tote.
 Status: FEATURE NEEDED. Today an owner can only export the tote report; a full export and the deletion
 are done by hand until the export-and-delete feature is built. Backups keep deleted data for up to 7 days.
