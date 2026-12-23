@@ -277,6 +277,14 @@ webhook can pass each payment to a tool like Zapier that does connect to QuickBo
 to sync with your accounting software itself, ask us and we can build it.
 Status: The webhook part is NOT LIVE YET (built, not deployed).
 
+### custom: Can you add something Tote doesn't do?
+Asked as: custom features · customize · can you add · feature request · change how it works · integrate with our system · build something for us · custom work
+Answer: Often, yes. When a request would help other firms, such as a connection to accounting or CRM
+software, we build it into Tote for everyone, with no extra charge. If it only fits your business, such as
+an export in your own format or a link to software you built in-house, we'll give you a fixed price up
+front, with half to start and half on delivery. The monthly price stays the same either way.
+Link: Pricing
+
 ---
 
 ## Privacy and security
@@ -323,12 +331,12 @@ in an activity log the owner can read.
 ### price: What does Tote cost?
 Asked as: price · pricing · cost · how much · monthly · subscription · fee · plans · Studio · Firm
 Answer: There are two plans. Studio is $149 a month for solo designers and small studios, with up to 3
-logins and email alerts. Firm is $299 a month for larger teams, with up to 15 logins, Slack alerts,
-Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per
+logins. Firm is $299 a month for larger teams, with up to 15 logins. Both include every feature, including
+Slack alerts, Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per
 transaction or adds anything to your payments. Either way your firm gets its own private copy of Tote, with
 hosting, updates and backups included.
 Link: Pricing
-Status: Pipedrive and webhooks in the Firm plan are NOT LIVE YET (built, not deployed).
+Status: Pipedrive and webhooks are NOT LIVE YET (built, not deployed).
 ### free-month: Can we try it first?
 Asked as: free trial · try it · test it out · free month · pilot · demo account · see if it works for us · price increase
 Answer: Yes. Your first month is free. It starts when you send your first tote, or 30 days after setup,
