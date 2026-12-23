@@ -360,8 +360,10 @@ firms at a time. That way setup gets done right and we stay close to how you act
 
 ### support: What if something goes wrong?
 Asked as: support · help · contact · problem · bug · who do I call · customer service
-Answer: You reach us directly at Stoney Point Software: email howard@stoneypointsoftware.com or call
-(213) 534-6018.
+Answer: You reach us directly at Stoney Point Software. Email howard@stoneypointsoftware.com and we'll
+answer within one business day. If something is urgent, like clients being unable to pay, call
+(213) 534-6018. Fixing anything that's broken is always included. Your clients contact you, not us, and
+every tote shows them your name.
 
 ---
 
