@@ -184,6 +184,10 @@ img.t-logo { display: block; width: 84px; height: auto; margin: -2px 0 0 -4px; }
 .terms .box { background: #fff; color: var(--app-ink); border-radius: 8px; max-width: 520px; width: 100%; padding: 22px; display: grid; gap: 12px; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
 .terms h2 { margin: 0; font-size: 22px; font-weight: 700; color: #1f2937; }
 .terms p { margin: 0; font-size: 13.5px; color: #374151; line-height: 1.6; }
+.terms .tos { max-height: 300px; overflow-y: auto; display: grid; gap: 10px; padding-right: 4px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding-top: 12px; padding-bottom: 12px; }
+.terms h3 { margin: 4px 0 0; font-size: 14.5px; font-weight: 700; color: #1f2937; }
+.terms ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px; color: #374151; line-height: 1.5; }
+.terms .note { font-size: 12px; color: #6b7280; }
 
 .done { text-align: center; padding: 40px 24px; display: grid; gap: 12px; justify-items: center; }
 .done .tick { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 12%, #fff); color: var(--brand-strong, var(--brand)); }
@@ -1365,8 +1369,23 @@ body { margin: 0; }
     var box = el("div", "box");
     box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Terms of Service");
     box.append(el("h2", null, "Terms of Service"));
-    box.append(el("p", null, f.firm + " orders each item once this payment clears. Special-order items can't be returned once ordered. Delivery is scheduled with you after everything arrives at our warehouse."));
-    box.append(el("p", null, "These are example terms. Each firm writes its own, and the client must agree to them before the card is charged."));
+    // Example terms, loosely modelled on a real firm's (no names). Each firm writes its own.
+    var tos = el("div", "tos");
+    tos.append(el("h3", null, "Thank you. Here's what happens next."));
+    tos.append(el("p", null, "We're glad to be part of your project. Below is a short overview of delivery, returns and warranty."));
+    [["Questions", ["Delivery, scheduling and warranty: our purchasing team", "Design questions: your designer"]],
+     ["Delivery and scheduling", ["One delivery is included with your order. Additional deliveries are billed separately.", "Cabinetry and countertops are delivered by the manufacturer.", "You or your contractor must be present for cabinetry deliveries and countertop appointments.", "Deliveries are photographed at drop-off."]],
+     ["Backorders and damage", ["Backorders and partial shipments happen and don't qualify for a refund.", "Report damaged items within 7 days of delivery so replacements can be ordered.", "Orders are considered accepted if no issues are reported in that time."]],
+     ["Warranty and natural variation", ["Products carry the manufacturer's warranty only. Labor and installation aren't covered.", "Natural variation in wood, stone, colour and finish is expected.", "Natural stone needs sealing and isn't warrantied against staining."]],
+     ["Approvals and returns", ["Final approval of selections and quantities is the client's responsibility.", "Orders can't be refunded once placed.", "Extra material can't be returned."]]
+    ].forEach(function (sec) {
+      tos.append(el("h3", null, sec[0]));
+      var ul = el("ul");
+      sec[1].forEach(function (t) { ul.append(el("li", null, t)); });
+      tos.append(ul);
+    });
+    box.append(tos);
+    box.append(el("p", "note", "These are example terms. Each firm writes its own, and the client must agree to them before the card is charged."));
     var agree = el("button", "m-btn", "I Agree");
     agree.type = "button"; agree.style.margin = "4px 0 0";
     agree.addEventListener("click", function () { termsOk = true; layer.remove(); showCheckout(); });
