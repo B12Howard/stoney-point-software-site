@@ -97,7 +97,7 @@ const PROJECTS = {
   ironsmith: "Ironsmith",
   kynzo: "Kynzo",
   "engage-ai": "Engage AI",
-  totes: "Totes",
+  totes: "Tote",
   civiczone: "CivicZone",
   "hanford-rice-bowl": "Hanford Rice Bowl",
   "phoenix-hamptons": "Phoenix Hamptons",
