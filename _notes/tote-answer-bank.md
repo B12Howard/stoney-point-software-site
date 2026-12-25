@@ -339,8 +339,8 @@ Link: Pricing
 Status: Pipedrive and webhooks are NOT LIVE YET (built, not deployed).
 ### free-month: Can we try it first?
 Asked as: free trial · try it · test it out · free month · pilot · demo account · see if it works for us · price increase
-Answer: Yes. Your first month is free. It starts when you send your first tote, or 30 days after setup,
-whichever comes first, so it's spent on real clients. If Tote isn't for you, you leave with nothing owed.
+Answer: Yes. Your first month is free, starting the day your Tote is ready. We set everything up first, so
+the whole month is spent on real clients. If Tote isn't for you, you leave with nothing owed.
 Link: Pricing
 ### contract: Is there a contract?
 Asked as: contract · commitment · cancel · annual · month to month · minimum term · setup fee · cancel anytime
