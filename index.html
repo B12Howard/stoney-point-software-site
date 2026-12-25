@@ -196,6 +196,10 @@
 
   <script src="scroll-effects.js"></script>
   <script>
+    // Decode every image as soon as the page loads, so a fast scroll into the work section doesn't show blank frames.
+    addEventListener("load", () => document.querySelectorAll("img").forEach((i) => i.decode && i.decode().catch(() => {})));
+  </script>
+  <script>
     // Contact form submission
     const form = document.getElementById("contact-form");
     const thankYou = document.getElementById("thank-you-message");
