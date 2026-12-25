@@ -19,6 +19,7 @@
   --button-hover: #e8a919;
   --button-text: #16202a;
   --sun: #f7c948;
+  --highlight: #fbe39b;
   --sky: #e3eef6;
   --tertiary: #ad3210;
 
@@ -1469,7 +1470,10 @@ a.frame-link {
 
 /* The sun coming through: a warm underline behind a key phrase */
 .hl {
-  background: linear-gradient(transparent 64%, var(--sun) 64%);
+  background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Homepage: editorial layout (left rail per industry, side-by-side projects) */
