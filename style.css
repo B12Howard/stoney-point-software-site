@@ -1516,8 +1516,6 @@ a.frame-link {
 /* Homepage top: the Tote panel peeks above the fold on a laptop */
 .mag-intro { padding: 4.5rem 0 2.75rem; }
 .mag-intro h1 { max-width: none; }
-.tote-band { transition: opacity 0.7s ease, transform 0.7s ease; }
-.tote-band.pre { opacity: 0; transform: translateY(28px); }
 
 /* Phones: two overlapping client screens (pick, then pay) instead of the desktop screenshot */
 .phone-pair { display: none; grid-template-columns: repeat(12, 1fr); align-items: start; padding: 0 0.25rem; }
