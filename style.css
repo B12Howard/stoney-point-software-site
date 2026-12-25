@@ -1535,3 +1535,5 @@ a.frame-link {
   .tote-band > .frame-link { display: none; }
   .phone-pair { display: grid; }
 }
+
+.nowrap { white-space: nowrap; }
