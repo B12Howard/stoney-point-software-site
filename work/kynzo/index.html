@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Kynzo is a LinkedIn commenting tool for recruiters that integrates with major recruiting CRMs, built and maintained by Stoney Point Software for the Kynzo team." />
+  <meta name="description" content="Kynzo is a set of AI agents that find and warm up enterprise buyers for B2B sales teams, built and maintained by Stoney Point Software for the Kynzo team." />
   <title>Kynzo — Stoney Point Software</title>
   <link rel="icon" href="../../images/favicon.png" type="image/png" />
   <link rel="stylesheet" href="../../style.css" />
@@ -28,7 +28,7 @@
   <main>
     <section class="wrap project-head">
       <p class="kicker">02 — Kynzo</p>
-      <h1>LinkedIn commenting for recruiters, connected to the CRMs they already use</h1>
+      <h1>AI agents that find and warm up enterprise buyers for B2B sales teams</h1>
       <p class="client-line">Built and maintained for the Kynzo team.</p>
       <ul class="ext-links">
         <li><a href="https://kynzo.io/" target="_blank" rel="noopener">Visit kynzo.io ↗</a></li>
@@ -42,15 +42,19 @@
 
     <section class="wrap">
       <div class="prose">
-        <h2>Kynzo drafts the comment and works with the recruiter's CRM</h2>
-        <p>A Chrome extension adds Kynzo to LinkedIn. It drafts comments in the user's saved tones, and with Agent Mode on it comments on new posts from monitored customers by itself. Posts from the accounts a recruiter is targeting are pulled into the Kynzo dashboard, so they can comment there instead of scrolling the feed.</p>
-        <p>Kynzo integrates with the major recruiting CRMs, so the recruiter's contacts stay in the CRM they already use.</p>
+        <h2>Kynzo does the research and warm-up a sales team has no hours for</h2>
+        <p>Scout watches target accounts for a reason to reach out: a new executive, a former customer at a new company, a filing or a funding round. Warm Up then builds familiarity through introductions, work email and LinkedIn, X and Facebook, at a human pace. A Chrome extension keeps the team's LinkedIn connected, and with Agent Mode on, Kynzo comments and replies by itself.</p>
+        <p>When a buyer asks something a person should answer, the conversation moves to Handoff for the rep. Contacts come from the CRMs the team already uses.</p>
       </div>
 
       <div class="prose">
         <h2>What we built</h2>
       </div>
       <div class="screens">
+        <figure class="screen">
+          <div class="frame"><img src="../../images/work/kynzo/04-scout.webp" alt="The Scout overview, with 16 Scouts active" width="1200" height="600" /></div>
+          <figcaption><strong>Scout</strong>Scouts watch filings, funding news, job boards, partner networks, dormant CRM deals and LinkedIn for a timely reason to reach out, and for people who fit the team's ideal customer profile. The team reviews what they find before Warm Up writes to anyone.</figcaption>
+        </figure>
         <figure class="screen">
           <div class="frame"><img src="../../images/work/kynzo/02-commenting.webp" alt="LinkedIn commenting settings with Agent Mode on, with names blurred" width="1200" height="700" /></div>
           <figcaption><strong>LinkedIn commenting</strong>With Agent Mode on, Kynzo comments on new posts from the people a team is targeting. It sets the daily limit itself each night, based on how those people post and how LinkedIn responds.</figcaption>
@@ -59,17 +63,13 @@
           <div class="frame"><img src="../../images/work/kynzo/03-handoff.webp" alt="A conversation in Kynzo Handoff, with names blurred" width="1200" height="750" /></div>
           <figcaption><strong>Handoff</strong>Agent Mode handles the opening small talk. When a prospect asks something a person should answer, such as pricing, the conversation moves to Handoff, where Kynzo suggests a reply.</figcaption>
         </figure>
-        <figure class="screen">
-          <div class="frame"><img src="../../images/work/kynzo/04-sources.webp" alt="Kynzo sources: HubSpot, JobAdder, Zoho Recruit, Recruit CRM and more" width="1200" height="658" /></div>
-          <figcaption><strong>Sources</strong>Contacts come in from HubSpot, JobAdder, Zoho Recruit, Recruit CRM, ATZ CRM, Loxo, a spreadsheet or by hand. An ideal customer profile keeps out anyone the team doesn't sell to.</figcaption>
-        </figure>
       </div>
 
       <div class="prose">
         <dl class="facts">
-          <dt>Integrations</dt><dd>Recruit CRM, JobAdder, ATZ CRM, Loxo, HubSpot and Zoho Recruit, with Clockwork Recruiting next</dd>
-          <dt>Parts</dt><dd>Chrome extension, web app, API, and background services that generate comments and read LinkedIn data</dd>
-          <dt>Built with</dt><dd>React, Django and Python services on DigitalOcean</dd>
+          <dt>Integrations</dt><dd>HubSpot, Salesforce, Attio and Pipedrive with 2-way sync, plus JobAdder, Recruit CRM and ATZ CRM, Gmail and Outlook, Slack, and direct mail</dd>
+          <dt>Parts</dt><dd>Chrome extension, web app, API, and background services that read LinkedIn and public filings and draft comments, emails and introductions</dd>
+          <dt>Built with</dt><dd>React on Cloudflare, with Django and Python services on DigitalOcean</dd>
           <dt>Our role</dt><dd>Built and maintained for the Kynzo team</dd>
         </dl>
       </div>
