@@ -330,8 +330,8 @@ in an activity log the owner can read.
 
 ### price: What does Tote cost?
 Asked as: price · pricing · cost · how much · monthly · subscription · fee · plans · Studio · Firm
-Answer: There are two plans. Studio is $199 a month for solo designers and small studios, with up to 5
-logins. Firm is $399 a month for larger teams, with up to 15 logins. Both include every feature, including
+Answer: There are two plans. Studio is $200 a month for solo designers and small studios, with up to 5
+logins. Firm is $400 a month for larger teams, with up to 15 logins. Both include every feature, including
 Slack alerts, Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per
 transaction or adds anything to your payments. Either way your firm gets its own private copy of Tote, with
 hosting, updates and backups included.
