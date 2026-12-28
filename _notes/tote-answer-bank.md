@@ -65,7 +65,7 @@ Link: Chrome Web Store, https://chromewebstore.google.com/detail/tote-extension/
 ### no-gather: What if we don't use Gather?
 Asked as: spreadsheet · Excel · upload · Studio Designer · Programa · Houzz · other software · we don't use Gather
 Answer: You can upload a spreadsheet instead. Tote reads the items, quantities and prices from it and
-builds the tote the same way. If you specify in Studio Designer, Programa, Houzz Pro or another program
+builds the tote the same way. If you use Studio Designer, Programa, Houzz Pro or another program
 and want it connected directly, ask us, because we build connections like that when a firm asks for one.
 
 ### what-comes-over: What shows on a tote?
@@ -99,7 +99,7 @@ Answer: Yes. Tote comes with three you can switch on per tote: 5 percent for pay
 for doing more than one room, and 2 percent for deciding quickly. You can change the amounts, add your
 own, or add a one-off discount as a percentage or a dollar amount. Each one shows as its own line, so the
 client can see what they're saving.
-Link: Give them a reason to say yes today
+Link: Give them a reason to lock in their order today
 
 ### tax-shipping: How are sales tax and delivery fees handled?
 Asked as: sales tax · tax rate · shipping · delivery fee · handling · warehousing · freight
