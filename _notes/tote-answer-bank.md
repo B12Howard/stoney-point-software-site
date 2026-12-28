@@ -245,7 +245,7 @@ Link: How a tote works, step 4
 
 ### team-logins: Can my whole team use it?
 Asked as: users · seats · staff · logins · permissions · roles · salespeople · how many users
-Answer: Yes, and you don't pay per person. Studio includes up to 5 logins and Firm up to 15. Each staff
+Answer: Yes. Tote includes up to 5 logins, and if your team needs more, talk to us. Each staff
 member gets their own login and manages their own totes, and owners see everything across the firm,
 manage the team and change the settings.
 ### export: Can I get the numbers out for my bookkeeper?
@@ -329,12 +329,11 @@ in an activity log the owner can read.
 ## Pricing and getting started
 
 ### price: What does Tote cost?
-Asked as: price · pricing · cost · how much · monthly · subscription · fee · plans · Studio · Firm
-Answer: There are two plans. Studio is $200 a month for solo designers and small studios, with up to 5
-logins. Firm is $400 a month for larger teams, with up to 15 logins. Both include every feature, including
-Slack alerts, Pipedrive and webhooks. Pay for a year up front and you get two months free. Neither plan charges per
-transaction or adds anything to your payments. Either way your firm gets its own private copy of Tote, with
-hosting, updates and backups included.
+Asked as: price · pricing · cost · how much · monthly · subscription · fee · plans · Studio · Firm · one plan
+Answer: Tote is one plan: $200 a month, or $2,000 a year, which is two months free. Every firm gets every
+feature, including Slack alerts, Pipedrive and webhooks, and up to 5 logins. If your team needs more logins,
+talk to us. There's no charge per transaction and nothing added to your payments. Your firm gets its own
+private copy of Tote, with hosting, updates and backups included.
 Link: Pricing
 Status: Pipedrive and webhooks are NOT LIVE YET (built, not deployed).
 ### free-month: Can we try it first?
