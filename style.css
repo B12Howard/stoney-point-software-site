@@ -794,7 +794,6 @@ a.back-link:hover,
   font-size: 0.95rem;
   color: var(--text-muted);
   margin-top: 20px;
-  font-style: italic;
 }
 
 /* Scroll reveal */
@@ -1496,7 +1495,7 @@ a.frame-link {
 .proj-text h4 a:hover { color: var(--primary); }
 .proj-text > p:not(.kicker) { margin: 0.9rem 0 1rem; font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
 .proj.note { grid-template-columns: 1fr; padding-left: 1.75rem; border-left: 3px solid var(--primary); max-width: 46rem; }
-.proj.note h4 { font-size: clamp(1.6rem, 2.8vw, 2.3rem); font-style: italic; max-width: 22ch; }
+.proj.note h4 { font-size: clamp(1.6rem, 2.8vw, 2.3rem); max-width: 22ch; }
 .mag-contact { margin-top: 0; border-left: 0; border-right: 0; border-bottom: 0; }
 .mag-contact .ind { padding: 1rem 0 2.5rem; }
 .mag-contact .contact-h { font-size: clamp(2rem, 3.6vw, 2.8rem); margin-bottom: 1.25rem; }
