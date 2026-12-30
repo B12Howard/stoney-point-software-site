@@ -437,6 +437,10 @@ section.sec { padding-block: clamp(2.75rem, 6vw, 4.75rem); }
 .req-hint { font-weight: 400; font-size: .85rem; color: var(--faint); margin-top: -.15rem; }
 .req-direct p { margin: 0 0 .5rem; }
 .req-direct a { color: var(--green); }
+.who { display: flex; gap: 1.25rem; align-items: flex-start; margin-top: 2rem; max-width: 44rem; }
+.who h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.who p { margin: 0; }
+.who img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; flex: none; }
 @media (max-width: 760px) { .req-form { grid-template-columns: minmax(0, 1fr); } }
 .foot { padding-block: 1.75rem 2.5rem; color: var(--faint); font-size: .88rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
 .foot a { color: var(--muted); }
@@ -606,7 +610,7 @@ body { margin: 0; }
       <div class="paper">
       <h1 id="hero-h">Your clients approve and pay for their remodel from one link</h1>
       <div class="hero-side">
-      <p class="lede">Instead of sending a PDF, following it with a signature request and an invoice, and waiting for their check, you send your client one link.<span> They go through every item, agree to your terms and pay through your own payment provider, and your team can order products as soon as they've paid.</span></p>
+      <p class="lede">Instead of sending a PDF, following it with a signature request and an invoice, and waiting for their check, you send your client one link.<span> They go through every item, agree to your terms and pay through your own payment provider, and your team can order products as soon as they've paid. The money goes straight to your merchant account.</span> Tote never takes a cut of what your clients pay.</p>
       <p class="stat">Hundreds of totes have gone out since 2025, and half of the ones paid in 2026 were paid within about two and a half hours of being sent.</p>
       <p class="credit">Built with <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a> in the Hamptons, where it has handled client orders since 2025.</p>
       </div>
@@ -836,6 +840,13 @@ body { margin: 0; }
   <h2 id="end-h">Built with a remodeler in the Hamptons</h2>
   <p>Tote was released in 2025 as a custom build for <a href="https://www.remodelshowroom.com/" target="_blank" rel="noopener">Remodel Showroom</a>, and they still use it for client orders today. The idea came from their owner and their sales and design team; we built it and keep it running.</p>
   <p>We take on a few firms at a time and set each one up ourselves. If you spend too much time chasing signatures and deposits, tell us how you work now.</p>
+  <div class="who">
+    <a href="https://www.linkedin.com/in/howard-luong/" target="_blank" rel="noopener" aria-label="Howard Luong on LinkedIn"><img src="/images/howard.jpg" alt="Howard Luong" width="96" height="96" loading="lazy"></a>
+    <div>
+      <h3>Who builds Tote</h3>
+      <p>I'm <a href="https://www.linkedin.com/in/howard-luong/" target="_blank" rel="noopener">Howard Luong</a>, a software engineer at Stoney Point Software. Most of my agency and freelance work has been building software for small businesses, and I grew up around my parents' small business. That's why Tote is one flat price with no cut of your payments.</p>
+    </div>
+  </div>
 </section>
 
 <section class="wrap sec request" id="request" aria-labelledby="request-h">

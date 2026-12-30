@@ -1500,6 +1500,9 @@ a.frame-link {
 .mag-contact .ind { padding: 1rem 0 2.5rem; }
 .mag-contact .contact-h { font-size: clamp(2rem, 3.6vw, 2.8rem); margin-bottom: 1.25rem; }
 .mag-contact .ind-rail p { text-transform: none; letter-spacing: 0; font-size: 0.95rem; line-height: 1.9; color: var(--text-muted); }
+.content.who { display: flex; gap: 1.25rem; align-items: flex-start; }
+.content.who img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; flex: none; }
+.content.who p { margin: 0; }
 .mag-contact form { margin: 0.5rem 0 0; }
 .mag-contact form label { margin-bottom: 0.8rem; }
 .mag-contact form textarea { min-height: 90px; }
